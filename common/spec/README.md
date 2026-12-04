@@ -5,7 +5,8 @@ Language-neutral, normative behavior of the Azure IoT device SDKs. Every SDK in 
 requirement IDs below in its tests.
 
 Derived from the C SDK (`c/`) and the .NET SDK (`dotnet/`). Where they differ, the difference and
-the recommended behavior are in [divergences.md](divergences.md); the normative text follows the
+the recommended behavior are in [divergences.md](divergences.md); unless a divergence says it awaits a
+decision, the normative text follows the
 recommendation and links the divergence.
 
 ## Documents
