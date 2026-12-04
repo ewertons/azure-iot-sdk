@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/mqttv3-telemetry.schema.json",
+  "title": "mqttv3 telemetry topic formatting",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "properties": {
+          "input": {
+            "type": "object",
+            "required": [
+              "deviceId",
+              "properties"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "deviceId": {
+                "type": "string"
+              },
+              "properties": {
+                "type": "array"
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "qos",
+              "topic"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "qos": {
+                "type": "integer"
+              },
+              "topic": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

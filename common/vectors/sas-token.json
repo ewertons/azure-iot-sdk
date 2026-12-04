@@ -1,0 +1,204 @@
+{
+  "$schema": "./schemas/sas-token.schema.json",
+  "title": "SAS token generation",
+  "vectors": [
+    {
+      "id": "hub-primary-key",
+      "kind": "sign",
+      "description": "Hub token from a 32-byte key.",
+      "covers": [
+        "AUTH-020",
+        "AUTH-021"
+      ],
+      "input": {
+        "resourceUri": "broker.example%2Fdevices%2Fut-device",
+        "keyName": null,
+        "expiry": 1700003600,
+        "keyBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+      },
+      "expected": {
+        "stringToSign": "broker.example%2Fdevices%2Fut-device\n1700003600",
+        "token": "SharedAccessSignature sr=broker.example%2Fdevices%2Fut-device&sig=gqgacRa%2FNHRRK0%2FCjw6CUls%2BkHtn3nhT2hrASNZQan0%3D&se=1700003600"
+      }
+    },
+    {
+      "id": "hub-secondary-key",
+      "kind": "sign",
+      "description": "Hub token from the secondary key.",
+      "covers": [
+        "AUTH-020",
+        "AUTH-021"
+      ],
+      "input": {
+        "resourceUri": "broker.example%2Fdevices%2Fut-device",
+        "keyName": null,
+        "expiry": 1700003600,
+        "keyBase64": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8="
+      },
+      "expected": {
+        "stringToSign": "broker.example%2Fdevices%2Fut-device\n1700003600",
+        "token": "SharedAccessSignature sr=broker.example%2Fdevices%2Fut-device&sig=JwI0ymoXeU8O0yUvGj3xw7NZqlr%2BwLYi%2FzyXWeQOgVA%3D&se=1700003600"
+      }
+    },
+    {
+      "id": "hub-encoded-device-id",
+      "kind": "sign",
+      "description": "Hub token for device id `d@v 1/x` (percent-encoded in `sr`).",
+      "covers": [
+        "AUTH-020",
+        "AUTH-021"
+      ],
+      "input": {
+        "resourceUri": "broker.example%2Fdevices%2Fd%40v%201%2Fx",
+        "keyName": null,
+        "expiry": 1700003600,
+        "keyBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+      },
+      "expected": {
+        "stringToSign": "broker.example%2Fdevices%2Fd%40v%201%2Fx\n1700003600",
+        "token": "SharedAccessSignature sr=broker.example%2Fdevices%2Fd%40v%201%2Fx&sig=tcKOOmzVO8ju8u3XMjhaYBAcaJFUnYwOhPtV5soYaiY%3D&se=1700003600"
+      }
+    },
+    {
+      "id": "dps-registration",
+      "kind": "sign",
+      "description": "DPS token: lowercase `%2f`, `skn=registration`.",
+      "covers": [
+        "AUTH-020",
+        "AUTH-022"
+      ],
+      "input": {
+        "resourceUri": "0ne00000001%2fregistrations%2fut-device",
+        "keyName": "registration",
+        "expiry": 1700003600,
+        "keyBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+      },
+      "expected": {
+        "stringToSign": "0ne00000001%2fregistrations%2fut-device\n1700003600",
+        "token": "SharedAccessSignature sr=0ne00000001%2fregistrations%2fut-device&sig=nfgjIUfmDHBv8oCGcLAcWu2fieJcGyogj%2F8V3iBMPHo%3D&se=1700003600&skn=registration"
+      }
+    },
+    {
+      "id": "dps-group-derived-key",
+      "kind": "sign",
+      "description": "DPS token signed with the device key derived from a 64-byte group key.",
+      "covers": [
+        "AUTH-020",
+        "AUTH-022",
+        "AUTH-023"
+      ],
+      "input": {
+        "resourceUri": "0ne00000001%2fregistrations%2fut-device",
+        "keyName": "registration",
+        "expiry": 1700000600,
+        "keyBase64": "s5o47KaZCZrDal4Vkht+L7zOZU87BuBJ28rt3mJ6Gsc="
+      },
+      "expected": {
+        "stringToSign": "0ne00000001%2fregistrations%2fut-device\n1700000600",
+        "token": "SharedAccessSignature sr=0ne00000001%2fregistrations%2fut-device&sig=9nM2SzDCAOl%2FzsYjmXT%2Fu5JwUmodICuLzA2jNfMfHAg%3D&se=1700000600&skn=registration"
+      }
+    },
+    {
+      "id": "derive-device-key",
+      "kind": "deriveDeviceKey",
+      "description": "Enrollment-group key derivation: HMAC-SHA256(groupKey, registrationId).",
+      "covers": [
+        "AUTH-023"
+      ],
+      "input": {
+        "groupKeyBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw==",
+        "id": "ut-device"
+      },
+      "expected": {
+        "deviceKeyBase64": "s5o47KaZCZrDal4Vkht+L7zOZU87BuBJ28rt3mJ6Gsc="
+      }
+    },
+    {
+      "id": "uri-hub",
+      "kind": "resourceUri",
+      "description": "Hub resource URI.",
+      "covers": [
+        "AUTH-021"
+      ],
+      "input": {
+        "role": "hub",
+        "host": "broker.example",
+        "id": "ut-device"
+      },
+      "expected": {
+        "resourceUri": "broker.example%2Fdevices%2Fut-device"
+      }
+    },
+    {
+      "id": "uri-hub-encoded-id",
+      "kind": "resourceUri",
+      "description": "Hub resource URI percent-encodes the device id.",
+      "covers": [
+        "AUTH-021",
+        "V3TOP-003"
+      ],
+      "input": {
+        "role": "hub",
+        "host": "broker.example",
+        "id": "d@v 1/x"
+      },
+      "expected": {
+        "resourceUri": "broker.example%2Fdevices%2Fd%40v%201%2Fx"
+      }
+    },
+    {
+      "id": "uri-dps",
+      "kind": "resourceUri",
+      "description": "DPS resource URI.",
+      "covers": [
+        "AUTH-022"
+      ],
+      "input": {
+        "role": "dps",
+        "idScope": "0ne00000001",
+        "id": "ut-device"
+      },
+      "expected": {
+        "resourceUri": "0ne00000001%2fregistrations%2fut-device"
+      }
+    },
+    {
+      "id": "connect-hub",
+      "kind": "connectPassword",
+      "description": "CONNECT password the client builds for a hub at now = 1700000000 with the default 3600 s lifetime.",
+      "covers": [
+        "AUTH-021",
+        "AUTH-024"
+      ],
+      "input": {
+        "role": "hub",
+        "host": "broker.example",
+        "id": "ut-device",
+        "keyBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "nowUnixSeconds": 1700000000
+      },
+      "expected": {
+        "password": "SharedAccessSignature sr=broker.example%2Fdevices%2Fut-device&sig=gqgacRa%2FNHRRK0%2FCjw6CUls%2BkHtn3nhT2hrASNZQan0%3D&se=1700003600"
+      }
+    },
+    {
+      "id": "connect-dps",
+      "kind": "connectPassword",
+      "description": "CONNECT password the client builds for DPS at now = 1700000000.",
+      "covers": [
+        "AUTH-022",
+        "AUTH-024"
+      ],
+      "input": {
+        "role": "dps",
+        "idScope": "0ne00000001",
+        "id": "ut-device",
+        "keyBase64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "nowUnixSeconds": 1700000000
+      },
+      "expected": {
+        "password": "SharedAccessSignature sr=0ne00000001%2fregistrations%2fut-device&sig=nfgjIUfmDHBv8oCGcLAcWu2fieJcGyogj%2F8V3iBMPHo%3D&se=1700003600&skn=registration"
+      }
+    }
+  ]
+}

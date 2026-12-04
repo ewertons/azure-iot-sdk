@@ -1,0 +1,175 @@
+{
+  "$schema": "./schemas/mqttv3-telemetry.schema.json",
+  "title": "mqttv3 telemetry topic formatting",
+  "vectors": [
+    {
+      "id": "no-properties",
+      "description": "No properties: the topic ends in `/`.",
+      "covers": [
+        "V3TEL-001"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": []
+      },
+      "expected": {
+        "topic": "devices/ut-device/messages/events/",
+        "qos": 1
+      }
+    },
+    {
+      "id": "null-and-empty",
+      "description": "Null or empty keys are skipped; a null value is a bare key; an empty value is `key=`.",
+      "covers": [
+        "V3TEL-002",
+        "V3TEL-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [
+          [
+            null,
+            "orphan"
+          ],
+          [
+            "",
+            "orphan"
+          ],
+          [
+            "flag",
+            null
+          ],
+          [
+            "empty",
+            ""
+          ]
+        ]
+      },
+      "expected": {
+        "topic": "devices/ut-device/messages/events/flag&empty=",
+        "qos": 1
+      }
+    },
+    {
+      "id": "system-properties",
+      "description": "System properties and application properties in caller order, percent-encoded.",
+      "covers": [
+        "V3TEL-002",
+        "V3TEL-004",
+        "V3TOP-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [
+          [
+            "$.ct",
+            "application/json;charset=utf-8"
+          ],
+          [
+            "$.ce",
+            "utf-8"
+          ],
+          [
+            "$.mid",
+            "m1"
+          ],
+          [
+            "$.cid",
+            "c1"
+          ],
+          [
+            "$.uid",
+            "u1"
+          ],
+          [
+            "$.ctime",
+            "2026-01-01T00:00:00Z"
+          ],
+          [
+            "$.sub",
+            "thermostat"
+          ],
+          [
+            "note",
+            "a&b=c d%e"
+          ],
+          [
+            "keep",
+            "-_.~AZaz09"
+          ]
+        ]
+      },
+      "expected": {
+        "topic": "devices/ut-device/messages/events/%24.ct=application%2Fjson%3Bcharset%3Dutf-8&%24.ce=utf-8&%24.mid=m1&%24.cid=c1&%24.uid=u1&%24.ctime=2026-01-01T00%3A00%3A00Z&%24.sub=thermostat&note=a%26b%3Dc%20d%25e&keep=-_.~AZaz09",
+        "qos": 1
+      }
+    },
+    {
+      "id": "mqtt-wildcards",
+      "description": "MQTT wildcard and separator characters are encoded.",
+      "covers": [
+        "V3TEL-002",
+        "V3TOP-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [
+          [
+            "w",
+            "a#b+c/d?e"
+          ]
+        ]
+      },
+      "expected": {
+        "topic": "devices/ut-device/messages/events/w=a%23b%2Bc%2Fd%3Fe",
+        "qos": 1
+      }
+    },
+    {
+      "id": "unknown-dollar-keys",
+      "description": "Unknown `$` keys are encoded like any other key.",
+      "covers": [
+        "V3TEL-002",
+        "V3TOP-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [
+          [
+            "$.unknown",
+            "keep-me"
+          ],
+          [
+            "$notdot",
+            "keep-me-too"
+          ]
+        ]
+      },
+      "expected": {
+        "topic": "devices/ut-device/messages/events/%24.unknown=keep-me&%24notdot=keep-me-too",
+        "qos": 1
+      }
+    },
+    {
+      "id": "utf8",
+      "description": "Non-ASCII UTF-8 is encoded byte by byte.",
+      "covers": [
+        "V3TEL-002",
+        "V3TOP-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [
+          [
+            "k",
+            "é€"
+          ]
+        ]
+      },
+      "expected": {
+        "topic": "devices/ut-device/messages/events/k=%C3%A9%E2%82%AC",
+        "qos": 1
+      }
+    }
+  ]
+}

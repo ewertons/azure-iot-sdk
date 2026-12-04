@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/mqttv5-twin.schema.json",
+  "title": "mqttv5 twin requests and responses",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "required": [
+          "kind"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "ifNotMatchDesired",
+                  "ifNotMatchReported",
+                  "sections"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ifNotMatchDesired": {
+                    "type": "integer"
+                  },
+                  "ifNotMatchReported": {
+                    "type": "integer"
+                  },
+                  "sections": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "contentType",
+                  "correlationDataLength",
+                  "payloadHex",
+                  "qos",
+                  "topic",
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "correlationDataLength": {
+                    "type": "integer"
+                  },
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  "qos": {
+                    "type": "integer"
+                  },
+                  "topic": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "get"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "ifMatch",
+                  "payload"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ifMatch": {
+                    "type": "integer"
+                  },
+                  "payload": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "contentType",
+                  "correlationDataLength",
+                  "payloadHex",
+                  "qos",
+                  "topic",
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "correlationDataLength": {
+                    "type": "integer"
+                  },
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  "qos": {
+                    "type": "integer"
+                  },
+                  "topic": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "patchReported"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "payloadHex",
+                  "request",
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  "request": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "error"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "desiredPayload": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "desiredVersion": {
+                    "type": "integer"
+                  },
+                  "error": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "reportedPayload": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "reportedVersion": {
+                    "type": "integer"
+                  },
+                  "result": {
+                    "type": "integer"
+                  },
+                  "version": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "kind": {
+                "const": "response"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

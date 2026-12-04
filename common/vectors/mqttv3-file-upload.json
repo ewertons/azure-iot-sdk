@@ -1,0 +1,205 @@
+{
+  "$schema": "./schemas/mqttv3-file-upload.schema.json",
+  "title": "mqttv3 file upload HTTPS requests",
+  "vectors": [
+    {
+      "id": "sas-request",
+      "kind": "sasRequest",
+      "description": "Upload request URL and body.",
+      "covers": [
+        "V3FU-001"
+      ],
+      "input": {
+        "hubHost": "myhub.azure-devices.net",
+        "deviceId": "dev1",
+        "apiVersion": "2021-04-12",
+        "blobName": "sample-data/test.txt"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://myhub.azure-devices.net/devices/dev1/files?api-version=2021-04-12",
+        "contentType": "application/json",
+        "body": "{\"blobName\":\"sample-data/test.txt\"}"
+      }
+    },
+    {
+      "id": "sas-response",
+      "kind": "sasResponse",
+      "description": "Blob URI is assembled from the response members.",
+      "covers": [
+        "V3FU-003"
+      ],
+      "input": {
+        "status": 200,
+        "body": "{\"correlationId\":\"corr-123\",\"hostName\":\"acct.blob.core.windows.net\",\"containerName\":\"uploads\",\"blobName\":\"dev1/sample-data/test.txt\",\"sasToken\":\"?sv=2021-04-12&sr=b&sig=ABC%2F123&se=2026-01-01&sp=rw\"}"
+      },
+      "expected": {
+        "error": null,
+        "blobUri": "https://acct.blob.core.windows.net/uploads/dev1/sample-data/test.txt?sv=2021-04-12&sr=b&sig=ABC%2F123&se=2026-01-01&sp=rw",
+        "correlationId": "corr-123"
+      }
+    },
+    {
+      "id": "sas-response-missing-hostname",
+      "kind": "sasResponse",
+      "description": "A response without `hostName` is Protocol.",
+      "covers": [
+        "V3FU-003"
+      ],
+      "input": {
+        "status": 200,
+        "body": "{\"correlationId\":\"corr-123\",\"containerName\":\"uploads\",\"blobName\":\"dev1/sample-data/test.txt\",\"sasToken\":\"?sv=2021-04-12&sr=b&sig=ABC%2F123&se=2026-01-01&sp=rw\"}"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "sas-response-missing-containername",
+      "kind": "sasResponse",
+      "description": "A response without `containerName` is Protocol.",
+      "covers": [
+        "V3FU-003"
+      ],
+      "input": {
+        "status": 200,
+        "body": "{\"correlationId\":\"corr-123\",\"hostName\":\"acct.blob.core.windows.net\",\"blobName\":\"dev1/sample-data/test.txt\",\"sasToken\":\"?sv=2021-04-12&sr=b&sig=ABC%2F123&se=2026-01-01&sp=rw\"}"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "sas-response-missing-blobname",
+      "kind": "sasResponse",
+      "description": "A response without `blobName` is Protocol.",
+      "covers": [
+        "V3FU-003"
+      ],
+      "input": {
+        "status": 200,
+        "body": "{\"correlationId\":\"corr-123\",\"hostName\":\"acct.blob.core.windows.net\",\"containerName\":\"uploads\",\"sasToken\":\"?sv=2021-04-12&sr=b&sig=ABC%2F123&se=2026-01-01&sp=rw\"}"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "sas-response-missing-sastoken",
+      "kind": "sasResponse",
+      "description": "A response without `sasToken` is Protocol.",
+      "covers": [
+        "V3FU-003"
+      ],
+      "input": {
+        "status": 200,
+        "body": "{\"correlationId\":\"corr-123\",\"hostName\":\"acct.blob.core.windows.net\",\"containerName\":\"uploads\",\"blobName\":\"dev1/sample-data/test.txt\"}"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "sas-status-404",
+      "kind": "sasResponse",
+      "description": "HTTP 404.",
+      "covers": [
+        "V3FU-005"
+      ],
+      "input": {
+        "status": 404,
+        "body": "{}"
+      },
+      "expected": {
+        "error": "NotFound"
+      }
+    },
+    {
+      "id": "sas-status-429",
+      "kind": "sasResponse",
+      "description": "HTTP 429.",
+      "covers": [
+        "V3FU-005"
+      ],
+      "input": {
+        "status": 429,
+        "body": "{}"
+      },
+      "expected": {
+        "error": "Busy"
+      }
+    },
+    {
+      "id": "sas-status-403",
+      "kind": "sasResponse",
+      "description": "HTTP 403.",
+      "covers": [
+        "V3FU-005"
+      ],
+      "input": {
+        "status": 403,
+        "body": "{}"
+      },
+      "expected": {
+        "error": "InvalidArgument"
+      }
+    },
+    {
+      "id": "sas-status-500",
+      "kind": "sasResponse",
+      "description": "HTTP 500.",
+      "covers": [
+        "V3FU-005"
+      ],
+      "input": {
+        "status": 500,
+        "body": "{}"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "notify-success",
+      "kind": "notify",
+      "description": "Completion notification body.",
+      "covers": [
+        "V3FU-004"
+      ],
+      "input": {
+        "hubHost": "myhub.azure-devices.net",
+        "deviceId": "dev1",
+        "apiVersion": "2021-04-12",
+        "correlationId": "corr-9",
+        "isSuccess": true
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://myhub.azure-devices.net/devices/dev1/files/notifications?api-version=2021-04-12",
+        "contentType": "application/json",
+        "body": "{\"correlationId\":\"corr-9\",\"isSuccess\":true,\"statusCode\":200,\"statusDescription\":\"Succeeded\"}"
+      }
+    },
+    {
+      "id": "notify-failure",
+      "kind": "notify",
+      "description": "Completion notification body.",
+      "covers": [
+        "V3FU-004"
+      ],
+      "input": {
+        "hubHost": "myhub.azure-devices.net",
+        "deviceId": "dev1",
+        "apiVersion": "2021-04-12",
+        "correlationId": "corr-9",
+        "isSuccess": false
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://myhub.azure-devices.net/devices/dev1/files/notifications?api-version=2021-04-12",
+        "contentType": "application/json",
+        "body": "{\"correlationId\":\"corr-9\",\"isSuccess\":false,\"statusCode\":0,\"statusDescription\":\"Failed\"}"
+      }
+    }
+  ]
+}

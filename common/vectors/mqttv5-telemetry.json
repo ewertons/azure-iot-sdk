@@ -1,0 +1,167 @@
+{
+  "$schema": "./schemas/mqttv5-telemetry.schema.json",
+  "title": "mqttv5 telemetry publish",
+  "vectors": [
+    {
+      "id": "defaults",
+      "description": "No properties: default content type, no correlation data.",
+      "covers": [
+        "V5TEL-001",
+        "V5TEL-002",
+        "V5TEL-003",
+        "V5TEL-004",
+        "V5TEL-005"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [],
+        "payload": "{\"t\":21}"
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/telemetry",
+        "qos": 1,
+        "userProperties": [
+          [
+            "type",
+            "telemetry:1"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "contentType": "application/json",
+        "correlationDataHex": null,
+        "messageExpirySeconds": 0,
+        "payload": "{\"t\":21}"
+      }
+    },
+    {
+      "id": "content-type",
+      "description": "`$.ct` sets Content Type and the content-type user property; it is not repeated.",
+      "covers": [
+        "V5TEL-002",
+        "V5TEL-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [
+          [
+            "$.ct",
+            "text/plain"
+          ]
+        ],
+        "payload": "{\"t\":21}"
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/telemetry",
+        "qos": 1,
+        "userProperties": [
+          [
+            "type",
+            "telemetry:1"
+          ],
+          [
+            "content-type",
+            "text/plain"
+          ]
+        ],
+        "contentType": "text/plain",
+        "correlationDataHex": null,
+        "messageExpirySeconds": 0,
+        "payload": "{\"t\":21}"
+      }
+    },
+    {
+      "id": "correlation-and-app",
+      "description": "`$.cid` becomes Correlation Data; application properties follow in order; empty keys are skipped.",
+      "covers": [
+        "V5TEL-002",
+        "V5TEL-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [
+          [
+            "a",
+            "1"
+          ],
+          [
+            "$.cid",
+            "c-1"
+          ],
+          [
+            "",
+            "x"
+          ],
+          [
+            "b",
+            "2"
+          ]
+        ],
+        "payload": "{\"t\":21}"
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/telemetry",
+        "qos": 1,
+        "userProperties": [
+          [
+            "type",
+            "telemetry:1"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "a",
+            "1"
+          ],
+          [
+            "b",
+            "2"
+          ]
+        ],
+        "contentType": "application/json",
+        "correlationDataHex": "632d31",
+        "messageExpirySeconds": 0,
+        "payload": "{\"t\":21}"
+      }
+    },
+    {
+      "id": "empty-cid",
+      "description": "An empty `$.cid` sends no Correlation Data.",
+      "covers": [
+        "V5TEL-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "properties": [
+          [
+            "$.cid",
+            ""
+          ]
+        ],
+        "payload": "{\"t\":21}"
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/telemetry",
+        "qos": 1,
+        "userProperties": [
+          [
+            "type",
+            "telemetry:1"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "contentType": "application/json",
+        "correlationDataHex": null,
+        "messageExpirySeconds": 0,
+        "payload": "{\"t\":21}"
+      }
+    }
+  ]
+}

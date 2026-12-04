@@ -1,0 +1,345 @@
+{
+  "$schema": "./schemas/dps.schema.json",
+  "title": "DPS registration over MQTT",
+  "vectors": [
+    {
+      "id": "register-topic",
+      "kind": "register",
+      "description": "Register request topic and body without CSR or payload.",
+      "covers": [
+        "DPS-002",
+        "DPS-004",
+        "DPS-006"
+      ],
+      "input": {
+        "rid": "1",
+        "csrBase64": null,
+        "payload": null
+      },
+      "expected": {
+        "topic": "$dps/registrations/PUT/iotdps-register/?$rid={rid}",
+        "qos": 1,
+        "body": "{}"
+      }
+    },
+    {
+      "id": "register-payload",
+      "kind": "register",
+      "description": "Register body with a custom payload only.",
+      "covers": [
+        "DPS-006"
+      ],
+      "input": {
+        "rid": "1",
+        "csrBase64": null,
+        "payload": "{\"modelId\":\"dtmi:com:example:Thermostat;1\"}"
+      },
+      "expected": {
+        "topic": "$dps/registrations/PUT/iotdps-register/?$rid={rid}",
+        "qos": 1,
+        "body": "{\"payload\":{\"modelId\":\"dtmi:com:example:Thermostat;1\"}}"
+      }
+    },
+    {
+      "id": "register-csr",
+      "kind": "register",
+      "description": "Register body with a CSR only.",
+      "covers": [
+        "DPS-006",
+        "DPS-030"
+      ],
+      "input": {
+        "rid": "1",
+        "csrBase64": "MIIBMA==",
+        "payload": null
+      },
+      "expected": {
+        "topic": "$dps/registrations/PUT/iotdps-register/?$rid={rid}",
+        "qos": 1,
+        "body": "{\"csr\":\"MIIBMA==\"}"
+      }
+    },
+    {
+      "id": "register-csr-payload",
+      "kind": "register",
+      "description": "Register body with a CSR and a custom payload, `csr` first.",
+      "covers": [
+        "DPS-006",
+        "DPS-030"
+      ],
+      "input": {
+        "rid": "1",
+        "csrBase64": "MIIBMA==",
+        "payload": "{\"tier\":2}"
+      },
+      "expected": {
+        "topic": "$dps/registrations/PUT/iotdps-register/?$rid={rid}",
+        "qos": 1,
+        "body": "{\"csr\":\"MIIBMA==\",\"payload\":{\"tier\":2}}"
+      }
+    },
+    {
+      "id": "poll-topic",
+      "kind": "poll",
+      "description": "An `assigning` response with retry-after=0 is followed by an operation-status poll.",
+      "covers": [
+        "DPS-003",
+        "DPS-005",
+        "DPS-007"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/202/?$rid=1&retry-after=0",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigning\"}"
+      },
+      "expected": {
+        "pollTopic": "$dps/registrations/GET/iotdps-get-operationstatus/?$rid={rid}&operationId=op-1",
+        "qos": 1
+      }
+    },
+    {
+      "id": "profile-classic",
+      "kind": "assignment",
+      "description": "connectionProfile `\"classic\"` selects mqttv3.",
+      "covers": [
+        "DPS-020",
+        "DPS-021"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"connectionProfile\":\"classic\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "assigned",
+        "assignedHub": "myhub.azure-devices.net",
+        "deviceId": "assigned-device",
+        "profile": "mqttv3",
+        "profileRaw": "classic"
+      }
+    },
+    {
+      "id": "profile-mqttv5",
+      "kind": "assignment",
+      "description": "connectionProfile `\"mqttV5\"` selects mqttv5.",
+      "covers": [
+        "DPS-020",
+        "DPS-021"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"connectionProfile\":\"mqttV5\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "assigned",
+        "assignedHub": "myhub.azure-devices.net",
+        "deviceId": "assigned-device",
+        "profile": "mqttv5",
+        "profileRaw": "mqttV5"
+      }
+    },
+    {
+      "id": "profile-absent",
+      "kind": "assignment",
+      "description": "No connectionProfile selects mqttv3.",
+      "covers": [
+        "DPS-020"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "assigned",
+        "assignedHub": "myhub.azure-devices.net",
+        "deviceId": "assigned-device",
+        "profile": "mqttv3"
+      }
+    },
+    {
+      "id": "profile-null",
+      "kind": "assignment",
+      "description": "connectionProfile null selects mqttv3.",
+      "covers": [
+        "DPS-020"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"connectionProfile\":null,\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "assigned",
+        "assignedHub": "myhub.azure-devices.net",
+        "deviceId": "assigned-device",
+        "profile": "mqttv3"
+      }
+    },
+    {
+      "id": "profile-no-registration-state-profile",
+      "kind": "assignment",
+      "description": "Assigned body from an older api-version (no profile member) selects mqttv3.",
+      "covers": [
+        "DPS-020"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "assigned",
+        "assignedHub": "myhub.azure-devices.net",
+        "deviceId": "assigned-device",
+        "profile": "mqttv3"
+      }
+    },
+    {
+      "id": "profile-unknown",
+      "kind": "assignment",
+      "description": "An unknown profile is rejected.",
+      "covers": [
+        "DPS-021",
+        "DPS-022"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"connectionProfile\":\"mqttV9-quantum\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "faulted",
+        "error": "ProfileUnsupported"
+      }
+    },
+    {
+      "id": "profile-case-mixed",
+      "kind": "assignment",
+      "description": "Comparison is case-sensitive: `MqttV5` is unknown.",
+      "covers": [
+        "DPS-021",
+        "DPS-022"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"connectionProfile\":\"MqttV5\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "faulted",
+        "error": "ProfileUnsupported"
+      }
+    },
+    {
+      "id": "profile-case-upper",
+      "kind": "assignment",
+      "description": "Comparison is case-sensitive: `MQTTV5` is unknown.",
+      "covers": [
+        "DPS-021",
+        "DPS-022"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"connectionProfile\":\"MQTTV5\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "faulted",
+        "error": "ProfileUnsupported"
+      }
+    },
+    {
+      "id": "profile-case-classic",
+      "kind": "assignment",
+      "description": "Comparison is case-sensitive: `Classic` is unknown.",
+      "covers": [
+        "DPS-021",
+        "DPS-022"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"connectionProfile\":\"Classic\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "faulted",
+        "error": "ProfileUnsupported"
+      }
+    },
+    {
+      "id": "profile-overlong",
+      "kind": "assignment",
+      "description": "A value over 64 bytes is rejected.",
+      "covers": [
+        "DPS-021",
+        "DPS-022"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"assignedHub\":\"myhub.azure-devices.net\",\"connectionProfile\":\"mqttV5-with-an-absurdly-long-forward-compatible-suffix-that-will-not-fit\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "faulted",
+        "error": "ProfileUnsupported"
+      }
+    },
+    {
+      "id": "status-failed",
+      "kind": "assignment",
+      "description": "`failed` fails the attempt as Service.",
+      "covers": [
+        "DPS-008",
+        "DPS-010"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"failed\",\"registrationState\":{\"errorCode\":400207,\"errorMessage\":\"Custom allocation failed\"}}"
+      },
+      "expected": {
+        "outcome": "faulted",
+        "error": "Service"
+      }
+    },
+    {
+      "id": "status-disabled",
+      "kind": "assignment",
+      "description": "`disabled` fails the attempt as Service.",
+      "covers": [
+        "DPS-008",
+        "DPS-010"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"disabled\"}"
+      },
+      "expected": {
+        "outcome": "faulted",
+        "error": "Service"
+      }
+    },
+    {
+      "id": "refused-401",
+      "kind": "assignment",
+      "description": "An error status with a JSON error body fails the attempt as Service.",
+      "covers": [
+        "DPS-005",
+        "DPS-010"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/401/?$rid=1",
+        "responseBody": "{\"errorCode\":401002,\"message\":\"Unauthorized\",\"trackingId\":\"t-1\"}"
+      },
+      "expected": {
+        "outcome": "faulted",
+        "error": "Service"
+      }
+    },
+    {
+      "id": "assigned-without-hub",
+      "kind": "assignment",
+      "description": "`assigned` without `assignedHub` is unusable.",
+      "covers": [
+        "DPS-009"
+      ],
+      "input": {
+        "responseTopic": "$dps/registrations/res/200/?$rid=1",
+        "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigned\",\"registrationState\":{\"registrationId\":\"ut-device\",\"deviceId\":\"assigned-device\"}}"
+      },
+      "expected": {
+        "outcome": "faulted"
+      }
+    }
+  ]
+}

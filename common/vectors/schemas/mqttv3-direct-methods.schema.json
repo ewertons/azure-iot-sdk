@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/mqttv3-direct-methods.schema.json",
+  "title": "mqttv3 direct method topics",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "properties": {
+          "input": {
+            "type": "object",
+            "required": [
+              "payload",
+              "requestTopic"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "payload": {
+                "type": "string"
+              },
+              "requestTopic": {
+                "type": "string"
+              },
+              "responsePayload": {
+                "type": "string"
+              },
+              "status": {
+                "type": "integer"
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "dispatched"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "dispatched": {
+                "type": "boolean"
+              },
+              "methodName": {
+                "type": "string"
+              },
+              "qos": {
+                "type": "integer"
+              },
+              "requestPayload": {
+                "type": "string"
+              },
+              "responsePayload": {
+                "type": "string"
+              },
+              "responseTopic": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

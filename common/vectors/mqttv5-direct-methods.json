@@ -1,0 +1,309 @@
+{
+  "$schema": "./schemas/mqttv5-direct-methods.schema.json",
+  "title": "mqttv5 direct method payloads",
+  "vectors": [
+    {
+      "id": "probe",
+      "kind": "decodeProbe",
+      "description": "Probe reboot, 300 s.",
+      "covers": [
+        "V5DM-001"
+      ],
+      "input": {
+        "payloadHex": "0a067265626f6f7410ac02"
+      },
+      "expected": {
+        "error": null,
+        "methodName": "reboot",
+        "responseTimeoutSeconds": 300
+      }
+    },
+    {
+      "id": "probe-unknown-fields",
+      "kind": "decodeProbe",
+      "description": "Unknown fields of every wire type are skipped.",
+      "covers": [
+        "V5PB-003"
+      ],
+      "input": {
+        "payloadHex": "0a0470696e67287f3101020304050607083a03aabbcc4509080706101e"
+      },
+      "expected": {
+        "error": null,
+        "methodName": "ping",
+        "responseTimeoutSeconds": 30
+      }
+    },
+    {
+      "id": "probe-empty",
+      "kind": "decodeProbe",
+      "description": "An empty Probe decodes with defaults.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "payloadHex": ""
+      },
+      "expected": {
+        "error": null,
+        "methodName": "",
+        "responseTimeoutSeconds": 0
+      }
+    },
+    {
+      "id": "probe-length-past-end",
+      "kind": "decodeProbe",
+      "description": "A length past the end is Protocol.",
+      "covers": [
+        "V5PB-004"
+      ],
+      "input": {
+        "payloadHex": "0a207265626f6f74"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "probe-truncated-varint",
+      "kind": "decodeProbe",
+      "description": "A truncated varint is Protocol.",
+      "covers": [
+        "V5PB-004"
+      ],
+      "input": {
+        "payloadHex": "10ac"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "probe-long-varint",
+      "kind": "decodeProbe",
+      "description": "A varint longer than 10 bytes is Protocol.",
+      "covers": [
+        "V5PB-002",
+        "V5PB-004"
+      ],
+      "input": {
+        "payloadHex": "10808080808080808080808001"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "probe-group",
+      "kind": "decodeProbe",
+      "description": "Group wire type is Protocol.",
+      "covers": [
+        "V5PB-004"
+      ],
+      "input": {
+        "payloadHex": "2b00"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "probe-field-0",
+      "kind": "decodeProbe",
+      "description": "Field number 0 is Protocol.",
+      "covers": [
+        "V5PB-004"
+      ],
+      "input": {
+        "payloadHex": "0001"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "probe-timeout-overflow",
+      "kind": "decodeProbe",
+      "description": "A uint32 field over 2^32-1 is Protocol.",
+      "covers": [
+        "V5PB-004"
+      ],
+      "input": {
+        "payloadHex": "108080808020"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "exec",
+      "kind": "decodeExec",
+      "description": "Exec with ready_id and params.",
+      "covers": [
+        "V5DM-007",
+        "V5PB-003"
+      ],
+      "input": {
+        "payloadHex": "0a10000102030405060708090a0b0c0d0e0f12077b2278223a317d"
+      },
+      "expected": {
+        "error": null,
+        "readyIdHex": "000102030405060708090a0b0c0d0e0f",
+        "paramsHex": "7b2278223a317d"
+      }
+    },
+    {
+      "id": "exec-timestamp-skipped",
+      "kind": "decodeExec",
+      "description": "exec_start is informational and skipped.",
+      "covers": [
+        "V5DM-007",
+        "V5PB-003"
+      ],
+      "input": {
+        "payloadHex": "0a02aabb1a0708c0843d10800112026869"
+      },
+      "expected": {
+        "error": null,
+        "readyIdHex": "aabb",
+        "paramsHex": "6869"
+      }
+    },
+    {
+      "id": "probe-ack-ready",
+      "kind": "encodeProbeAckReady",
+      "description": "ProbeAck Ready.",
+      "covers": [
+        "V5DM-005",
+        "V5PB-001"
+      ],
+      "input": {
+        "readyIdHex": "101112131415161718191a1b1c1d1e1f"
+      },
+      "expected": {
+        "payloadHex": "0a120a10101112131415161718191a1b1c1d1e1f"
+      }
+    },
+    {
+      "id": "probe-ack-busy",
+      "kind": "encodeProbeAckRejected",
+      "description": "ProbeAck Rejected DEVICE_BUSY.",
+      "covers": [
+        "V5DM-004"
+      ],
+      "input": {
+        "reason": 3
+      },
+      "expected": {
+        "payloadHex": "12020803"
+      }
+    },
+    {
+      "id": "probe-ack-not-found",
+      "kind": "encodeProbeAckRejected",
+      "description": "ProbeAck Rejected METHOD_NOT_FOUND.",
+      "covers": [
+        "V5DM-004"
+      ],
+      "input": {
+        "reason": 1
+      },
+      "expected": {
+        "payloadHex": "12020801"
+      }
+    },
+    {
+      "id": "probe-ack-unspecified",
+      "kind": "encodeProbeAckRejected",
+      "description": "The rejected arm is written even for reason 0.",
+      "covers": [
+        "V5DM-004",
+        "V5PB-001"
+      ],
+      "input": {
+        "reason": 0
+      },
+      "expected": {
+        "payloadHex": "1200"
+      }
+    },
+    {
+      "id": "abandon",
+      "kind": "encodeAbandon",
+      "description": "Abandon READY_WAIT_TIMEOUT.",
+      "covers": [
+        "V5DM-010"
+      ],
+      "input": {
+        "readyIdHex": "f0000000000000000000000000000000",
+        "reason": 1
+      },
+      "expected": {
+        "payloadHex": "0a10f00000000000000000000000000000001001"
+      }
+    },
+    {
+      "id": "abandon-reason-0",
+      "kind": "encodeAbandon",
+      "description": "Reason 0 is omitted.",
+      "covers": [
+        "V5DM-010",
+        "V5PB-001"
+      ],
+      "input": {
+        "readyIdHex": "000102030405060708090a0b0c0d0e0f",
+        "reason": 0
+      },
+      "expected": {
+        "payloadHex": "0a10000102030405060708090a0b0c0d0e0f"
+      }
+    },
+    {
+      "id": "result-200",
+      "kind": "encodeResult",
+      "description": "Result 200 with body.",
+      "covers": [
+        "V5DM-009"
+      ],
+      "input": {
+        "status": 200,
+        "bodyHex": "6f6b"
+      },
+      "expected": {
+        "payloadHex": "08c80112026f6b"
+      }
+    },
+    {
+      "id": "result-negative",
+      "kind": "encodeResult",
+      "description": "Negative status is a 10-byte varint.",
+      "covers": [
+        "V5DM-009",
+        "V5PB-002"
+      ],
+      "input": {
+        "status": -1,
+        "bodyHex": ""
+      },
+      "expected": {
+        "payloadHex": "08ffffffffffffffffff01"
+      }
+    },
+    {
+      "id": "result-empty",
+      "kind": "encodeResult",
+      "description": "Status 0 and empty body encode as nothing.",
+      "covers": [
+        "V5DM-009",
+        "V5PB-001"
+      ],
+      "input": {
+        "status": 0,
+        "bodyHex": ""
+      },
+      "expected": {
+        "payloadHex": ""
+      }
+    }
+  ]
+}

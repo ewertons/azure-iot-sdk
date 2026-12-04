@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/mqttv5-direct-methods.schema.json",
+  "title": "mqttv5 direct method payloads",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "required": [
+          "kind"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "payloadHex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "error"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "methodName": {
+                    "type": "string"
+                  },
+                  "responseTimeoutSeconds": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "kind": {
+                "const": "decodeProbe"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "payloadHex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "error",
+                  "paramsHex",
+                  "readyIdHex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "type": "null"
+                  },
+                  "paramsHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  "readyIdHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "kind": {
+                "const": "decodeExec"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "readyIdHex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "readyIdHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "payloadHex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "kind": {
+                "const": "encodeProbeAckReady"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "payloadHex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "kind": {
+                "const": "encodeProbeAckRejected"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "readyIdHex",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "readyIdHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  "reason": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "payloadHex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "kind": {
+                "const": "encodeAbandon"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "bodyHex",
+                  "status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "bodyHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  "status": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "payloadHex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "kind": {
+                "const": "encodeResult"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

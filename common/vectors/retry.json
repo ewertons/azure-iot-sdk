@@ -1,0 +1,388 @@
+{
+  "$schema": "./schemas/retry.schema.json",
+  "title": "Retry delay and give-up",
+  "vectors": [
+    {
+      "id": "reconnect-default-1",
+      "description": "Reconnection defaults, attempt 1.",
+      "covers": [
+        "RETRY-002",
+        "RETRY-020"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 20,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 1
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 800,
+        "maxDelayMs": 1200
+      }
+    },
+    {
+      "id": "reconnect-default-2",
+      "description": "Reconnection defaults, attempt 2 doubles.",
+      "covers": [
+        "RETRY-002",
+        "RETRY-020"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 20,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 2
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 1600,
+        "maxDelayMs": 2400
+      }
+    },
+    {
+      "id": "reconnect-default-cap",
+      "description": "Reconnection defaults, attempt 7: 64000 capped to 60000, jitter may exceed the cap.",
+      "covers": [
+        "RETRY-002",
+        "RETRY-003",
+        "RETRY-020"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 20,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 7
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 48000,
+        "maxDelayMs": 72000
+      }
+    },
+    {
+      "id": "reconnect-default-unlimited",
+      "description": "maxAttempts 0 never refuses.",
+      "covers": [
+        "RETRY-002",
+        "RETRY-004",
+        "RETRY-020"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 20,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 1000
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 48000,
+        "maxDelayMs": 72000
+      }
+    },
+    {
+      "id": "identity-default-1",
+      "description": "Identity-recovery defaults, attempt 1.",
+      "covers": [
+        "RETRY-002",
+        "RETRY-021"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 300000,
+          "maxDelayMs": 3600000,
+          "maxAttempts": 0,
+          "jitterPercent": 25,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 1
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 225000,
+        "maxDelayMs": 375000
+      }
+    },
+    {
+      "id": "post-assignment-3",
+      "description": "Post-assignment defaults, attempt 3: 20000 capped to 15000.",
+      "covers": [
+        "RETRY-002",
+        "RETRY-022"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 5000,
+          "maxDelayMs": 15000,
+          "maxAttempts": 4,
+          "jitterPercent": 20,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 3
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 12000,
+        "maxDelayMs": 18000
+      }
+    },
+    {
+      "id": "post-assignment-4",
+      "description": "Post-assignment defaults, last allowed attempt.",
+      "covers": [
+        "RETRY-004",
+        "RETRY-022"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 5000,
+          "maxDelayMs": 15000,
+          "maxAttempts": 4,
+          "jitterPercent": 20,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 4
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 12000,
+        "maxDelayMs": 18000
+      }
+    },
+    {
+      "id": "post-assignment-5",
+      "description": "Post-assignment defaults, attempt 5 is refused.",
+      "covers": [
+        "RETRY-004",
+        "RETRY-022"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 5000,
+          "maxDelayMs": 15000,
+          "maxAttempts": 4,
+          "jitterPercent": 20,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 5
+      },
+      "expected": {
+        "retry": false
+      }
+    },
+    {
+      "id": "no-jitter-1",
+      "description": "No jitter: exact initial delay.",
+      "covers": [
+        "RETRY-002"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 0,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 1
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 1000,
+        "maxDelayMs": 1000
+      }
+    },
+    {
+      "id": "no-jitter-3",
+      "description": "No jitter: attempt 3 = 4 x initial.",
+      "covers": [
+        "RETRY-002"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 0,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 3
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 4000,
+        "maxDelayMs": 4000
+      }
+    },
+    {
+      "id": "no-jitter-attempt-0",
+      "description": "Attempt 0 is treated as 1.",
+      "covers": [
+        "RETRY-002"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 0,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 0
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 1000,
+        "maxDelayMs": 1000
+      }
+    },
+    {
+      "id": "fixed-interval",
+      "description": "maxDelay 0: fixed interval.",
+      "covers": [
+        "RETRY-002"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 5000,
+          "maxDelayMs": 0,
+          "maxAttempts": 0,
+          "jitterPercent": 0,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 5
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 5000,
+        "maxDelayMs": 5000
+      }
+    },
+    {
+      "id": "shift-capped",
+      "description": "The doubling exponent stops at 30.",
+      "covers": [
+        "RETRY-002",
+        "RETRY-003"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1,
+          "maxDelayMs": 4294967295,
+          "maxAttempts": 0,
+          "jitterPercent": 0,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 40
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 1073741824,
+        "maxDelayMs": 1073741824
+      }
+    },
+    {
+      "id": "additive",
+      "description": "Additive jitter never shortens the delay.",
+      "covers": [
+        "RETRY-002"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 20,
+          "jitterMode": "additive"
+        },
+        "attempt": 1
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 1000,
+        "maxDelayMs": 1200
+      }
+    },
+    {
+      "id": "jitter-clamped",
+      "description": "jitterPercent above 100 is clamped to 100; the delay is floored at 1 ms.",
+      "covers": [
+        "RETRY-002",
+        "RETRY-003"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 1000,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 150,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 1
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 1,
+        "maxDelayMs": 2000
+      }
+    },
+    {
+      "id": "saturate",
+      "description": "Delays saturate at 2^32-1 ms instead of overflowing.",
+      "covers": [
+        "RETRY-003"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 4294967295,
+          "maxDelayMs": 4294967295,
+          "maxAttempts": 0,
+          "jitterPercent": 100,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 1
+      },
+      "expected": {
+        "retry": true,
+        "minDelayMs": 1,
+        "maxDelayMs": 4294967295
+      }
+    },
+    {
+      "id": "disabled",
+      "description": "initialDelay 0 retries nothing.",
+      "covers": [
+        "RETRY-005"
+      ],
+      "input": {
+        "policy": {
+          "initialDelayMs": 0,
+          "maxDelayMs": 60000,
+          "maxAttempts": 0,
+          "jitterPercent": 20,
+          "jitterMode": "symmetric"
+        },
+        "attempt": 1
+      },
+      "expected": {
+        "retry": false
+      }
+    }
+  ]
+}

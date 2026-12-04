@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/mqttv3-twin.schema.json",
+  "title": "mqttv3 twin topics and responses",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "required": [
+          "kind"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "operation"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "operation": {
+                    "type": "string"
+                  },
+                  "patch": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "payload",
+                  "qos",
+                  "topic"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payload": {
+                    "type": "string"
+                  },
+                  "qos": {
+                    "type": "integer"
+                  },
+                  "topic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "request"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "responsePayload",
+                  "responseTopic"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "operation": {
+                    "type": "string"
+                  },
+                  "responsePayload": {
+                    "type": "string"
+                  },
+                  "responseTopic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "completed"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "completed": {
+                    "type": "boolean"
+                  },
+                  "document": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "error": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "kind": {
+                "const": "response"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "payload",
+                  "topic"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "payload": {
+                    "type": "string"
+                  },
+                  "topic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "delivered",
+                  "payload",
+                  "version"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "delivered": {
+                    "type": "boolean"
+                  },
+                  "payload": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "kind": {
+                "const": "desired"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

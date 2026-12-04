@@ -33,3 +33,16 @@ updates:
     labels: [ enhancement ]
     commit-message:
       prefix: '[.NET]'
+
+  - package-ecosystem: pip
+    directory: /common/eng
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pip:
+        patterns: [ '*' ]
+    labels: [ enhancement ]
+    commit-message:
+      prefix: '[CI]'

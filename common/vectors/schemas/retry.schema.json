@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/retry.schema.json",
+  "title": "Retry delay and give-up",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "properties": {
+          "input": {
+            "type": "object",
+            "required": [
+              "attempt",
+              "policy"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "attempt": {
+                "type": "integer"
+              },
+              "policy": {
+                "type": "object"
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "retry"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "maxDelayMs": {
+                "type": "integer"
+              },
+              "minDelayMs": {
+                "type": "integer"
+              },
+              "retry": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

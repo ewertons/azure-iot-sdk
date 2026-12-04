@@ -1,0 +1,386 @@
+{
+  "$schema": "./schemas/mqttv5-custom-topics.schema.json",
+  "title": "mqttv5 custom topic formatting and validation",
+  "vectors": [
+    {
+      "id": "format-middle",
+      "kind": "formatTopic",
+      "description": "Template expansion.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "contoso/{deviceId}/telemetry"
+      },
+      "expected": {
+        "error": null,
+        "topic": "contoso/ut-device/telemetry"
+      }
+    },
+    {
+      "id": "format-only",
+      "kind": "formatTopic",
+      "description": "Template expansion.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "{deviceId}"
+      },
+      "expected": {
+        "error": null,
+        "topic": "ut-device"
+      }
+    },
+    {
+      "id": "format-twice",
+      "kind": "formatTopic",
+      "description": "Template expansion.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "{deviceId}/{deviceId}"
+      },
+      "expected": {
+        "error": null,
+        "topic": "ut-device/ut-device"
+      }
+    },
+    {
+      "id": "format-embedded",
+      "kind": "formatTopic",
+      "description": "Template expansion.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "a{deviceId}b"
+      },
+      "expected": {
+        "error": null,
+        "topic": "aut-deviceb"
+      }
+    },
+    {
+      "id": "format-none",
+      "kind": "formatTopic",
+      "description": "Template expansion.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "contoso/fixed"
+      },
+      "expected": {
+        "error": null,
+        "topic": "contoso/fixed"
+      }
+    },
+    {
+      "id": "format-case",
+      "kind": "formatTopic",
+      "description": "Any other brace is InvalidArgument.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "{DeviceId}"
+      },
+      "expected": {
+        "error": "InvalidArgument"
+      }
+    },
+    {
+      "id": "format-lower",
+      "kind": "formatTopic",
+      "description": "Any other brace is InvalidArgument.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "{deviceid}"
+      },
+      "expected": {
+        "error": "InvalidArgument"
+      }
+    },
+    {
+      "id": "format-empty-braces",
+      "kind": "formatTopic",
+      "description": "Any other brace is InvalidArgument.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "{}"
+      },
+      "expected": {
+        "error": "InvalidArgument"
+      }
+    },
+    {
+      "id": "format-unclosed",
+      "kind": "formatTopic",
+      "description": "Any other brace is InvalidArgument.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "{deviceId"
+      },
+      "expected": {
+        "error": "InvalidArgument"
+      }
+    },
+    {
+      "id": "format-stray-close",
+      "kind": "formatTopic",
+      "description": "Any other brace is InvalidArgument.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "deviceId}"
+      },
+      "expected": {
+        "error": "InvalidArgument"
+      }
+    },
+    {
+      "id": "format-other",
+      "kind": "formatTopic",
+      "description": "Any other brace is InvalidArgument.",
+      "covers": [
+        "V5CT-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "template": "{other}"
+      },
+      "expected": {
+        "error": "InvalidArgument"
+      }
+    },
+    {
+      "id": "valid",
+      "kind": "validateTopic",
+      "description": "A plain topic.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "contoso/ut-device/telemetry"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid-utf8",
+      "kind": "validateTopic",
+      "description": "Valid multi-byte UTF-8.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "contoso/é/€"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid-16-levels-no",
+      "kind": "validateTopic",
+      "description": "16 levels exceed the limit.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "l/l/l/l/l/l/l/l/l/l/l/l/l/l/l/l"
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "valid-15-levels",
+      "kind": "validateTopic",
+      "description": "15 levels are allowed.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "l/l/l/l/l/l/l/l/l/l/l/l/l/l/l"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid-256-bytes",
+      "kind": "validateTopic",
+      "description": "256 bytes are allowed.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "too-long",
+      "kind": "validateTopic",
+      "description": "257 bytes exceed the limit.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "validateTopic",
+      "description": "Empty topic.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": ""
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "reserved-ih",
+      "kind": "validateTopic",
+      "description": "First level `ih` is reserved.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "ih/x"
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "reserved-ih-only",
+      "kind": "validateTopic",
+      "description": "`ih` alone is reserved.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "ih"
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "ih-prefix-ok",
+      "kind": "validateTopic",
+      "description": "`ihx` is not reserved.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "ihx/a"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "plus",
+      "kind": "validateTopic",
+      "description": "`+` is not allowed.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "a/+/b"
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "hash",
+      "kind": "validateTopic",
+      "description": "`#` is not allowed.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topic": "a/#"
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "invalid-utf8",
+      "kind": "validateTopic",
+      "description": "Invalid UTF-8 byte.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topicHex": "612fff"
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "overlong-utf8",
+      "kind": "validateTopic",
+      "description": "Overlong encoding of `/`.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topicHex": "61c0af"
+      },
+      "expected": {
+        "valid": false
+      }
+    },
+    {
+      "id": "surrogate-utf8",
+      "kind": "validateTopic",
+      "description": "Encoded surrogate.",
+      "covers": [
+        "V5CT-001"
+      ],
+      "input": {
+        "topicHex": "61eda080"
+      },
+      "expected": {
+        "valid": false
+      }
+    }
+  ]
+}
