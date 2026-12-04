@@ -15,7 +15,7 @@ sequenceDiagram
     D->>DPS: PUBLISH $dps/registrations/PUT/iotdps-register/?$rid={rid}  {"csr":..,"payload":..}
     DPS-->>D: $dps/registrations/res/202/?$rid={rid}&retry-after=3  {"operationId":"op","status":"assigning"}
     loop until status is not assigning
-        Note over D: wait max(retry-after, 0)
+        Note over D: wait retry-after, else 2 s + 0..5 s jitter
         D->>DPS: PUBLISH $dps/registrations/GET/iotdps-get-operationstatus/?$rid={rid}&operationId=op
         DPS-->>D: $dps/registrations/res/{status}/?$rid={rid}[&retry-after=N]
     end
@@ -31,11 +31,11 @@ sequenceDiagram
 | DPS-004 | MUST | `{rid}` is a decimal request id; a response is matched by topic prefix `$dps/registrations/res/`. An SDK MAY use a constant `rid` (C uses `1`). | C `PC:17-19` |
 | DPS-005 | MUST | Parse the response topic `$dps/registrations/res/{status}/?$rid={rid}[&retry-after={seconds}]`: `status` is a non-empty decimal HTTP status, `retry-after` (if present) a non-empty decimal. | C `CC:3678-3700`; .NET `ACC:2101-2145` |
 | DPS-006 | MUST | Register body: one JSON object with only the members needed: `csr` (string, base64 DER PKCS#10) and/or `payload` (any JSON value, the custom allocation payload). With neither, send `{}` ([DIV-012](divergences.md)). No `registrationId` member (it is in the username and topic). | C `CC:101-118`, `CC:2958-2990`, `CC:3021-3031`; .NET `Provisioning/RegistrationRequestPayload.cs:20-23` |
-| DPS-007 | MUST | While `status` is `assigning` (or HTTP 202), poll again after the response's `retry-after`; with none, poll again immediately. See [DIV-003](divergences.md). | C `CC:4074`, `PC:588-590` |
+| DPS-007 | MUST | While `status` is `assigning` (or HTTP 202), poll again after the response's `retry-after`; with none, after 2 s plus 0–5 s random jitter. See [DIV-003](divergences.md). | C `CC:4074`, `PC:588-590`; .NET `ACC:2041-2042` |
 | DPS-008 | MUST | Status values: `assigned`, `assigning`, `unassigned`, `failed`, `disabled` (case-sensitive). See [DIV-009](divergences.md). | C `CC:3312-3316`, `CC:4069-4070` |
 | DPS-009 | MUST | `assigned` without `registrationState.assignedHub` or `registrationState.deviceId` is unusable: reject it (`Faulted`, and the next `open` registers again instead of using a cached assignment). See [DIV-008](divergences.md). | C `CC:4455-4477`, `CC:4718-4731`; .NET `ACC:852-866` |
 | DPS-010 | MUST | `failed`/`disabled`, or an error status (≥ 400) with a JSON error body (`errorCode`, `message`), fails the attempt as `Service` ([ERR-012](errors.md)). `errorCode` 401000 (or a CONNACK identity refusal) means the credential was rejected. | C `CC:2384-2394`, `CC:3237-3330` |
-| DPS-011 | MUST | Apply a per-request response timeout (default 30 s) and a DPS session hold limit (default 60 s) after which the DPS session is closed. | C `H:1417`, `H:1535` |
+| DPS-011 | MUST | Apply a per-request response timeout (default 30 s); on expiry fail the attempt with `Timeout`. A pre-registration hold (default 60 s), during which a feature client may delay registration, is advisory: on expiry, register anyway and keep the session. | C `H:1417`, `H:1535`, `H:661-671`, `CC:8474-8493` |
 | DPS-012 | MUST | Report the assignment ([CONN-042](connection.md)) and then disconnect from DPS before connecting to the hub. | C `CC:4811-4828` |
 | DPS-013 | MUST | Default global endpoint `global.azure-devices-provisioning.net`. | C `CC:135`, `CC:668-671` |
 | DPS-014 | MUST | Use api-version `2026-11-02-preview` (required for `connectionProfile` and CSR). | C `CC:131-134`; .NET `Provisioning/ProvisioningDefaults.cs` (`ApiVersion`) |
