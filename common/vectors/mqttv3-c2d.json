@@ -1,0 +1,412 @@
+{
+  "$schema": "./schemas/mqttv3-c2d.schema.json",
+  "title": "mqttv3 cloud-to-device topic and property parsing",
+  "vectors": [
+    {
+      "id": "content-type",
+      "description": "Encoded content type is decoded.",
+      "covers": [
+        "V3C2D-002",
+        "V3C2D-003",
+        "V3C2D-005",
+        "V3TOP-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/%24.ct=application%2Fjson",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "key": "$.ct",
+            "value": "application/json"
+          }
+        ],
+        "systemProperties": {
+          "messageId": null,
+          "correlationId": null,
+          "expiryTime": null,
+          "contentEncoding": null,
+          "userId": null,
+          "contentType": "application/json"
+        }
+      }
+    },
+    {
+      "id": "app-property-decoded",
+      "description": "Encoded `&`, `=`, space and `%` in a value are decoded.",
+      "covers": [
+        "V3C2D-003",
+        "V3TOP-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/%24.mid=id-1&note=a%26b%3Dc%20d%25e",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "key": "$.mid",
+            "value": "id-1"
+          },
+          {
+            "key": "note",
+            "value": "a&b=c d%e"
+          }
+        ],
+        "systemProperties": {
+          "messageId": "id-1",
+          "correlationId": null,
+          "expiryTime": null,
+          "contentEncoding": null,
+          "userId": null,
+          "contentType": null
+        }
+      }
+    },
+    {
+      "id": "null-and-empty",
+      "description": "A bare key has a null value; `key=` has an empty value.",
+      "covers": [
+        "V3C2D-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/%24.mid=m1&prop1&prop2=&prop3=a%20string",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "key": "$.mid",
+            "value": "m1"
+          },
+          {
+            "key": "prop1",
+            "value": null
+          },
+          {
+            "key": "prop2",
+            "value": ""
+          },
+          {
+            "key": "prop3",
+            "value": "a string"
+          }
+        ],
+        "systemProperties": {
+          "messageId": "m1",
+          "correlationId": null,
+          "expiryTime": null,
+          "contentEncoding": null,
+          "userId": null,
+          "contentType": null
+        }
+      }
+    },
+    {
+      "id": "leading-question-mark",
+      "description": "A leading `?` is part of the first key.",
+      "covers": [
+        "V3C2D-002",
+        "V3C2D-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/?prop1&prop2=&prop3=a%20string",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "key": "?prop1",
+            "value": null
+          },
+          {
+            "key": "prop2",
+            "value": ""
+          },
+          {
+            "key": "prop3",
+            "value": "a string"
+          }
+        ],
+        "systemProperties": {
+          "messageId": null,
+          "correlationId": null,
+          "expiryTime": null,
+          "contentEncoding": null,
+          "userId": null,
+          "contentType": null
+        }
+      }
+    },
+    {
+      "id": "empty-bag",
+      "description": "No properties: every system property is absent.",
+      "covers": [
+        "V3C2D-002",
+        "V3C2D-005"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [],
+        "systemProperties": {
+          "messageId": null,
+          "correlationId": null,
+          "expiryTime": null,
+          "contentEncoding": null,
+          "userId": null,
+          "contentType": null
+        }
+      }
+    },
+    {
+      "id": "malformed-escape",
+      "description": "A malformed escape fails that pair only.",
+      "covers": [
+        "V3C2D-004",
+        "V3TOP-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/good=1&bad=%zz&%24.mid=m-1",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "key": "good",
+            "value": "1"
+          },
+          {
+            "error": "Protocol"
+          },
+          {
+            "key": "$.mid",
+            "value": "m-1"
+          }
+        ],
+        "systemProperties": {
+          "messageId": "m-1",
+          "correlationId": null,
+          "expiryTime": null,
+          "contentEncoding": null,
+          "userId": null,
+          "contentType": null
+        }
+      }
+    },
+    {
+      "id": "all-system-properties",
+      "description": "Every typed system property.",
+      "covers": [
+        "V3C2D-003",
+        "V3C2D-005"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/%24.mid=m-1&%24.to=%2Fdevices%2Fut-device%2Fmessages%2FdeviceBound&%24.cid=c%2F1&%24.exp=2026-10-13T07%3A01%3A14.930Z&%24.ce=utf-8&%24.uid=user-1&%24.ct=application%2Fjson&iothub-ack=full",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "key": "$.mid",
+            "value": "m-1"
+          },
+          {
+            "key": "$.to",
+            "value": "/devices/ut-device/messages/deviceBound"
+          },
+          {
+            "key": "$.cid",
+            "value": "c/1"
+          },
+          {
+            "key": "$.exp",
+            "value": "2026-10-13T07:01:14.930Z"
+          },
+          {
+            "key": "$.ce",
+            "value": "utf-8"
+          },
+          {
+            "key": "$.uid",
+            "value": "user-1"
+          },
+          {
+            "key": "$.ct",
+            "value": "application/json"
+          },
+          {
+            "key": "iothub-ack",
+            "value": "full"
+          }
+        ],
+        "systemProperties": {
+          "messageId": "m-1",
+          "correlationId": "c/1",
+          "expiryTime": "2026-10-13T07:01:14.930Z",
+          "contentEncoding": "utf-8",
+          "userId": "user-1",
+          "contentType": "application/json"
+        }
+      }
+    },
+    {
+      "id": "system-exact-names",
+      "description": "System properties match exact names; a null value reads as empty; an escape decoding to NUL is malformed.",
+      "covers": [
+        "V3C2D-004",
+        "V3C2D-005",
+        "V3TOP-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/%24.mid&%24.cid=&%24.midx=1&mid=2&%24.ce%00x=bad&%24.ce=utf-8",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "key": "$.mid",
+            "value": null
+          },
+          {
+            "key": "$.cid",
+            "value": ""
+          },
+          {
+            "key": "$.midx",
+            "value": "1"
+          },
+          {
+            "key": "mid",
+            "value": "2"
+          },
+          {
+            "error": "Protocol"
+          },
+          {
+            "key": "$.ce",
+            "value": "utf-8"
+          }
+        ],
+        "systemProperties": {
+          "messageId": "",
+          "correlationId": "",
+          "expiryTime": null,
+          "contentEncoding": "utf-8",
+          "userId": null,
+          "contentType": null
+        }
+      }
+    },
+    {
+      "id": "first-match-wins",
+      "description": "Lookup returns the first match.",
+      "covers": [
+        "V3C2D-005"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/%24.mid=first&%24.mid=second&%24.cid&%24.cid=later",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "key": "$.mid",
+            "value": "first"
+          },
+          {
+            "key": "$.mid",
+            "value": "second"
+          },
+          {
+            "key": "$.cid",
+            "value": null
+          },
+          {
+            "key": "$.cid",
+            "value": "later"
+          }
+        ],
+        "systemProperties": {
+          "messageId": "first",
+          "correlationId": "",
+          "expiryTime": null,
+          "contentEncoding": null,
+          "userId": null,
+          "contentType": null
+        }
+      }
+    },
+    {
+      "id": "system-value-nul",
+      "description": "A system property whose value decodes to NUL is malformed; others still read.",
+      "covers": [
+        "V3C2D-004",
+        "V3C2D-005"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/ut-device/messages/devicebound/%24.ct=a%00b&%24.cid=c-3",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": true,
+        "properties": [
+          {
+            "error": "Protocol"
+          },
+          {
+            "key": "$.cid",
+            "value": "c-3"
+          }
+        ],
+        "systemProperties": {
+          "messageId": null,
+          "correlationId": "c-3",
+          "expiryTime": null,
+          "contentEncoding": null,
+          "userId": null,
+          "contentType": {
+            "error": "Protocol"
+          }
+        }
+      }
+    },
+    {
+      "id": "other-device",
+      "description": "A message for another device id is not delivered.",
+      "covers": [
+        "V3C2D-002"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "devices/other-device/messages/devicebound/",
+        "payload": "body"
+      },
+      "expected": {
+        "delivered": false
+      }
+    }
+  ]
+}

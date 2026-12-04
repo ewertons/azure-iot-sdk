@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/mqttv5-custom-topics.schema.json",
+  "title": "mqttv5 custom topic formatting and validation",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "required": [
+          "kind"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "deviceId",
+                  "template"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "deviceId": {
+                    "type": "string"
+                  },
+                  "template": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "error"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "topic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "formatTopic"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [],
+                "additionalProperties": false,
+                "properties": {
+                  "topic": {
+                    "type": "string"
+                  },
+                  "topicHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "valid"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "valid": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "kind": {
+                "const": "validateTopic"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

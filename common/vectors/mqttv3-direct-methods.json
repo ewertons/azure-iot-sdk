@@ -1,0 +1,173 @@
+{
+  "$schema": "./schemas/mqttv3-direct-methods.schema.json",
+  "title": "mqttv3 direct method topics",
+  "vectors": [
+    {
+      "id": "respond-200",
+      "description": "Request parsed; response echoes the rid.",
+      "covers": [
+        "V3DM-002",
+        "V3DM-004"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST/reboot/?$rid=42",
+        "payload": "{\"delay\":1}",
+        "status": 200,
+        "responsePayload": "{\"ok\":true}"
+      },
+      "expected": {
+        "dispatched": true,
+        "methodName": "reboot",
+        "requestPayload": "{\"delay\":1}",
+        "responseTopic": "$iothub/methods/res/200/?$rid=42",
+        "qos": 0,
+        "responsePayload": "{\"ok\":true}"
+      }
+    },
+    {
+      "id": "respond-501",
+      "description": "Any status is echoed in decimal.",
+      "covers": [
+        "V3DM-004"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST/reboot/?$rid=5",
+        "payload": "{\"delay\":1}",
+        "status": 501,
+        "responsePayload": "{\"ok\":true}"
+      },
+      "expected": {
+        "dispatched": true,
+        "methodName": "reboot",
+        "requestPayload": "{\"delay\":1}",
+        "responseTopic": "$iothub/methods/res/501/?$rid=5",
+        "qos": 0,
+        "responsePayload": "{\"ok\":true}"
+      }
+    },
+    {
+      "id": "respond-negative",
+      "description": "Negative status is printed as signed decimal.",
+      "covers": [
+        "V3DM-004"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST/ping/?$rid=8",
+        "payload": "{\"delay\":1}",
+        "status": -1,
+        "responsePayload": "{\"ok\":true}"
+      },
+      "expected": {
+        "dispatched": true,
+        "methodName": "ping",
+        "requestPayload": "{\"delay\":1}",
+        "responseTopic": "$iothub/methods/res/-1/?$rid=8",
+        "qos": 0,
+        "responsePayload": "{\"ok\":true}"
+      }
+    },
+    {
+      "id": "opaque-rid",
+      "description": "A non-numeric rid is echoed byte for byte.",
+      "covers": [
+        "V3DM-002",
+        "V3DM-004"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST/reboot/?$rid=abc-123",
+        "payload": "{\"delay\":1}",
+        "status": 200,
+        "responsePayload": "{\"ok\":true}"
+      },
+      "expected": {
+        "dispatched": true,
+        "methodName": "reboot",
+        "requestPayload": "{\"delay\":1}",
+        "responseTopic": "$iothub/methods/res/200/?$rid=abc-123",
+        "qos": 0,
+        "responsePayload": "{\"ok\":true}"
+      }
+    },
+    {
+      "id": "name-not-decoded",
+      "description": "The method name is not percent-decoded.",
+      "covers": [
+        "V3DM-002"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST/a%20b/?$rid=1",
+        "payload": "{\"delay\":1}",
+        "status": 200,
+        "responsePayload": "{\"ok\":true}"
+      },
+      "expected": {
+        "dispatched": true,
+        "methodName": "a%20b",
+        "requestPayload": "{\"delay\":1}",
+        "responseTopic": "$iothub/methods/res/200/?$rid=1",
+        "qos": 0,
+        "responsePayload": "{\"ok\":true}"
+      }
+    },
+    {
+      "id": "no-rid",
+      "description": "A request without `$rid` is dropped.",
+      "covers": [
+        "V3DM-002",
+        "V3DM-003"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST/foo/",
+        "payload": "{}"
+      },
+      "expected": {
+        "dispatched": false
+      }
+    },
+    {
+      "id": "empty-rid",
+      "description": "An empty `$rid` is dropped.",
+      "covers": [
+        "V3DM-002",
+        "V3DM-003"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST/reboot/?$rid=",
+        "payload": "{}"
+      },
+      "expected": {
+        "dispatched": false
+      }
+    },
+    {
+      "id": "empty-name",
+      "description": "An empty method name is dropped.",
+      "covers": [
+        "V3DM-002",
+        "V3DM-003"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST//?$rid=1",
+        "payload": "{}"
+      },
+      "expected": {
+        "dispatched": false
+      }
+    },
+    {
+      "id": "name-too-long",
+      "description": "A method name over 95 bytes is dropped.",
+      "covers": [
+        "V3DM-002",
+        "V3DM-003"
+      ],
+      "input": {
+        "requestTopic": "$iothub/methods/POST/nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn/?$rid=1",
+        "payload": "{}"
+      },
+      "expected": {
+        "dispatched": false
+      }
+    }
+  ]
+}

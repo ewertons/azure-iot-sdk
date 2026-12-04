@@ -1,0 +1,414 @@
+{
+  "$schema": "./schemas/protobuf.schema.json",
+  "title": "Protobuf encodings of common/Protos messages",
+  "vectors": [
+    {
+      "id": "birth-empty",
+      "description": "Default Birth encodes to nothing.",
+      "covers": [
+        "V5PB-001",
+        "V5PRES-002"
+      ],
+      "input": {
+        "proto": "presence.proto",
+        "message": "Birth",
+        "json": {}
+      },
+      "expected": {
+        "hex": ""
+      }
+    },
+    {
+      "id": "birth-session-present",
+      "description": "Birth session_present.",
+      "covers": [
+        "V5PB-001",
+        "V5PRES-002"
+      ],
+      "input": {
+        "proto": "presence.proto",
+        "message": "Birth",
+        "json": {
+          "sessionPresent": true
+        }
+      },
+      "expected": {
+        "hex": "0801"
+      }
+    },
+    {
+      "id": "birth-push",
+      "description": "Birth push bits.",
+      "covers": [
+        "V5PB-001",
+        "V5PRES-002"
+      ],
+      "input": {
+        "proto": "presence.proto",
+        "message": "Birth",
+        "json": {
+          "pushDesired": true,
+          "pushReported": true
+        }
+      },
+      "expected": {
+        "hex": "60016801"
+      }
+    },
+    {
+      "id": "birth-ack",
+      "description": "BirthAck versions (field 10 desired, 11 reported).",
+      "covers": [
+        "V5PB-001",
+        "V5PRES-006"
+      ],
+      "input": {
+        "proto": "presence.proto",
+        "message": "BirthAck",
+        "json": {
+          "desiredVersion": "7",
+          "reportedVersion": "300"
+        }
+      },
+      "expected": {
+        "hex": "500758ac02"
+      }
+    },
+    {
+      "id": "twin-get-both",
+      "description": "TwinGet BOTH.",
+      "covers": [
+        "V5PB-001",
+        "V5TWIN-002"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "TwinGet",
+        "json": {
+          "sections": "BOTH"
+        }
+      },
+      "expected": {
+        "hex": "0803"
+      }
+    },
+    {
+      "id": "twin-get-desired-filter",
+      "description": "TwinGet DESIRED with if_not_match_desired.",
+      "covers": [
+        "V5PB-001",
+        "V5TWIN-002"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "TwinGet",
+        "json": {
+          "sections": "DESIRED",
+          "ifNotMatchDesired": "1"
+        }
+      },
+      "expected": {
+        "hex": "08011001"
+      }
+    },
+    {
+      "id": "twin-get-response",
+      "description": "TwinGetResponse with payloads.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "TwinGetResponse",
+        "json": {
+          "desiredVersion": "7",
+          "reportedVersion": "9",
+          "desiredPayload": "eyJkIjoxfQ==",
+          "reportedPayload": "eyJyIjoyfQ=="
+        }
+      },
+      "expected": {
+        "hex": "080710091a077b2264223a317d22077b2272223a327d"
+      }
+    },
+    {
+      "id": "twin-get-response-max",
+      "description": "uint64 max.",
+      "covers": [
+        "V5PB-002"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "TwinGetResponse",
+        "json": {
+          "desiredVersion": "18446744073709551615",
+          "desiredPayload": "e30="
+        }
+      },
+      "expected": {
+        "hex": "08ffffffffffffffffff011a027b7d"
+      }
+    },
+    {
+      "id": "reported-patch",
+      "description": "ReportedPatch with if_match.",
+      "covers": [
+        "V5PB-001",
+        "V5TWIN-003"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "ReportedPatch",
+        "json": {
+          "ifMatch": "9",
+          "payload": "eyJ4IjoxfQ=="
+        }
+      },
+      "expected": {
+        "hex": "080912077b2278223a317d"
+      }
+    },
+    {
+      "id": "reported-patch-response",
+      "description": "ReportedPatchResponse VERSION_MISMATCH.",
+      "covers": [
+        "V5PB-001",
+        "V5TWIN-007"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "ReportedPatchResponse",
+        "json": {
+          "result": "VERSION_MISMATCH",
+          "version": "12"
+        }
+      },
+      "expected": {
+        "hex": "0802100c"
+      }
+    },
+    {
+      "id": "twin-push",
+      "description": "TwinPush desired section.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "TwinPush",
+        "json": {
+          "desired": {
+            "version": "5",
+            "payload": "eyJzIjo1fQ=="
+          }
+        }
+      },
+      "expected": {
+        "hex": "0a0b080512077b2273223a357d"
+      }
+    },
+    {
+      "id": "twin-push-both",
+      "description": "TwinPush both sections.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "TwinPush",
+        "json": {
+          "desired": {
+            "version": "5",
+            "payload": "e30="
+          },
+          "reported": {
+            "version": "21"
+          }
+        }
+      },
+      "expected": {
+        "hex": "0a06080512027b7d12020815"
+      }
+    },
+    {
+      "id": "desired-patch",
+      "description": "DesiredPatch with payload.",
+      "covers": [
+        "V5PB-001",
+        "V5PB-005"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "DesiredPatch",
+        "json": {
+          "version": "3",
+          "payload": "e30="
+        }
+      },
+      "expected": {
+        "hex": "080312027b7d"
+      }
+    },
+    {
+      "id": "desired-patch-probe",
+      "description": "DesiredPatch without payload (version probe).",
+      "covers": [
+        "V5PB-005"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "DesiredPatch",
+        "json": {
+          "version": "3"
+        }
+      },
+      "expected": {
+        "hex": "0803"
+      }
+    },
+    {
+      "id": "desired-patch-empty-payload",
+      "description": "An empty payload is present.",
+      "covers": [
+        "V5PB-005"
+      ],
+      "input": {
+        "proto": "twin.proto",
+        "message": "DesiredPatch",
+        "json": {
+          "version": "3",
+          "payload": ""
+        }
+      },
+      "expected": {
+        "hex": "08031200"
+      }
+    },
+    {
+      "id": "probe",
+      "description": "Probe.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "directmethods.proto",
+        "message": "iothub.methods.v1.Probe",
+        "json": {
+          "methodName": "reboot",
+          "responseTimeoutSeconds": 300
+        }
+      },
+      "expected": {
+        "hex": "0a067265626f6f7410ac02"
+      }
+    },
+    {
+      "id": "probe-ack-ready",
+      "description": "ProbeAck Ready.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "directmethods.proto",
+        "message": "iothub.methods.v1.ProbeAck",
+        "json": {
+          "ready": {
+            "readyId": "EBESExQVFhcYGRobHB0eHw=="
+          }
+        }
+      },
+      "expected": {
+        "hex": "0a120a10101112131415161718191a1b1c1d1e1f"
+      }
+    },
+    {
+      "id": "probe-ack-rejected-default",
+      "description": "ProbeAck Rejected with default reason keeps the oneof arm.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "directmethods.proto",
+        "message": "iothub.methods.v1.ProbeAck",
+        "json": {
+          "rejected": {}
+        }
+      },
+      "expected": {
+        "hex": "1200"
+      }
+    },
+    {
+      "id": "abandon",
+      "description": "Abandon.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "directmethods.proto",
+        "message": "iothub.methods.v1.Abandon",
+        "json": {
+          "readyId": "AAECAwQFBgcICQoLDA0ODw==",
+          "reason": "READY_WAIT_TIMEOUT"
+        }
+      },
+      "expected": {
+        "hex": "0a10000102030405060708090a0b0c0d0e0f1001"
+      }
+    },
+    {
+      "id": "exec",
+      "description": "Exec with exec_start.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "directmethods.proto",
+        "message": "iothub.methods.v1.Exec",
+        "json": {
+          "readyId": "qrs=",
+          "params": "aGk=",
+          "execStart": "1970-01-01T00:00:01Z"
+        }
+      },
+      "expected": {
+        "hex": "0a02aabb120268691a020801"
+      }
+    },
+    {
+      "id": "result",
+      "description": "Result.",
+      "covers": [
+        "V5PB-001"
+      ],
+      "input": {
+        "proto": "directmethods.proto",
+        "message": "iothub.methods.v1.Result",
+        "json": {
+          "status": 200,
+          "body": "b2s="
+        }
+      },
+      "expected": {
+        "hex": "08c80112026f6b"
+      }
+    },
+    {
+      "id": "result-negative",
+      "description": "Negative int32 status.",
+      "covers": [
+        "V5PB-002"
+      ],
+      "input": {
+        "proto": "directmethods.proto",
+        "message": "iothub.methods.v1.Result",
+        "json": {
+          "status": -1
+        }
+      },
+      "expected": {
+        "hex": "08ffffffffffffffffff01"
+      }
+    }
+  ]
+}

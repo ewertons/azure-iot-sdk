@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/mqttv5-presence.schema.json",
+  "title": "mqttv5 presence (birth) handshake",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "required": [
+          "kind"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "deviceId",
+                  "pushDesired",
+                  "pushReported",
+                  "sessionPresent"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "deviceId": {
+                    "type": "string"
+                  },
+                  "pushDesired": {
+                    "type": "boolean"
+                  },
+                  "pushReported": {
+                    "type": "boolean"
+                  },
+                  "sessionPresent": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "correlationDataLength",
+                  "payloadHex",
+                  "qos",
+                  "topic",
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "correlationDataLength": {
+                    "type": "integer"
+                  },
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  "qos": {
+                    "type": "integer"
+                  },
+                  "topic": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "birth"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "correlationData",
+                  "deviceId",
+                  "payloadHex",
+                  "topic",
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "correlationData": {
+                    "type": "string"
+                  },
+                  "deviceId": {
+                    "type": "string"
+                  },
+                  "payloadHex": {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  "topic": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "accepted"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "accepted": {
+                    "type": "boolean"
+                  },
+                  "desiredVersion": {
+                    "type": "integer"
+                  },
+                  "reportedVersion": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "kind": {
+                "const": "birthAck"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

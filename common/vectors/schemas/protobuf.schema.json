@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/protobuf.schema.json",
+  "title": "Protobuf encodings of common/Protos messages",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "properties": {
+          "input": {
+            "type": "object",
+            "required": [
+              "json",
+              "message",
+              "proto"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "json": {
+                "type": "object"
+              },
+              "message": {
+                "type": "string"
+              },
+              "proto": {
+                "type": "string"
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "hex"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "hex": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

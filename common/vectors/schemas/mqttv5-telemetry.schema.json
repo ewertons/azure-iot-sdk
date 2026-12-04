@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/mqttv5-telemetry.schema.json",
+  "title": "mqttv5 telemetry publish",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "properties": {
+          "input": {
+            "type": "object",
+            "required": [
+              "deviceId",
+              "payload",
+              "properties"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "deviceId": {
+                "type": "string"
+              },
+              "payload": {
+                "type": "string"
+              },
+              "properties": {
+                "type": "array"
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "contentType",
+              "correlationDataHex",
+              "messageExpirySeconds",
+              "payload",
+              "qos",
+              "topic",
+              "userProperties"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "contentType": {
+                "type": "string"
+              },
+              "correlationDataHex": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/hex"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "messageExpirySeconds": {
+                "type": "integer"
+              },
+              "payload": {
+                "type": "string"
+              },
+              "qos": {
+                "type": "integer"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "userProperties": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

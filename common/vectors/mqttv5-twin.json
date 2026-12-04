@@ -1,0 +1,321 @@
+{
+  "$schema": "./schemas/mqttv5-twin.schema.json",
+  "title": "mqttv5 twin requests and responses",
+  "vectors": [
+    {
+      "id": "get-default",
+      "kind": "get",
+      "description": "Default GET: sections BOTH.",
+      "covers": [
+        "V5TWIN-001",
+        "V5TWIN-002"
+      ],
+      "input": {
+        "sections": 3,
+        "ifNotMatchDesired": 0,
+        "ifNotMatchReported": 0
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/twin",
+        "qos": 0,
+        "contentType": "application/protobuf",
+        "correlationDataLength": 16,
+        "type": "get:1",
+        "payloadHex": "0803"
+      }
+    },
+    {
+      "id": "get-desired-filter",
+      "kind": "get",
+      "description": "GET desired with a version filter.",
+      "covers": [
+        "V5TWIN-002"
+      ],
+      "input": {
+        "sections": 1,
+        "ifNotMatchDesired": 3,
+        "ifNotMatchReported": 0
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/twin",
+        "qos": 0,
+        "contentType": "application/protobuf",
+        "correlationDataLength": 16,
+        "type": "get:1",
+        "payloadHex": "08011003"
+      }
+    },
+    {
+      "id": "get-reported-filter",
+      "kind": "get",
+      "description": "GET reported with a version filter.",
+      "covers": [
+        "V5TWIN-002"
+      ],
+      "input": {
+        "sections": 2,
+        "ifNotMatchDesired": 0,
+        "ifNotMatchReported": 300
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/twin",
+        "qos": 0,
+        "contentType": "application/protobuf",
+        "correlationDataLength": 16,
+        "type": "get:1",
+        "payloadHex": "080218ac02"
+      }
+    },
+    {
+      "id": "patch-if-match",
+      "kind": "patchReported",
+      "description": "Reported patch with if_match 9.",
+      "covers": [
+        "V5TWIN-001",
+        "V5TWIN-003"
+      ],
+      "input": {
+        "payload": "{\"x\":1}",
+        "ifMatch": 9
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/twin",
+        "qos": 0,
+        "contentType": "application/protobuf",
+        "correlationDataLength": 16,
+        "type": "reported-patch:1",
+        "payloadHex": "080912077b2278223a317d"
+      }
+    },
+    {
+      "id": "patch-no-if-match",
+      "kind": "patchReported",
+      "description": "if_match 0 is omitted.",
+      "covers": [
+        "V5TWIN-001",
+        "V5TWIN-003"
+      ],
+      "input": {
+        "payload": "{\"x\":1}",
+        "ifMatch": 0
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/twin",
+        "qos": 0,
+        "contentType": "application/protobuf",
+        "correlationDataLength": 16,
+        "type": "reported-patch:1",
+        "payloadHex": "12077b2278223a317d"
+      }
+    },
+    {
+      "id": "patch-empty",
+      "kind": "patchReported",
+      "description": "An empty patch still writes `payload`.",
+      "covers": [
+        "V5TWIN-001",
+        "V5TWIN-003"
+      ],
+      "input": {
+        "payload": "",
+        "ifMatch": 0
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/twin",
+        "qos": 0,
+        "contentType": "application/protobuf",
+        "correlationDataLength": 16,
+        "type": "reported-patch:1",
+        "payloadHex": "1200"
+      }
+    },
+    {
+      "id": "get-response-full",
+      "kind": "response",
+      "description": "Both versions and payloads.",
+      "covers": [
+        "V5TWIN-005"
+      ],
+      "input": {
+        "request": "get",
+        "type": "get-response:1",
+        "payloadHex": "080710091a077b2264223a317d22077b2272223a327d"
+      },
+      "expected": {
+        "error": null,
+        "desiredVersion": 7,
+        "reportedVersion": 9,
+        "desiredPayload": "{\"d\":1}",
+        "reportedPayload": "{\"r\":2}"
+      }
+    },
+    {
+      "id": "get-response-no-payloads",
+      "kind": "response",
+      "description": "Absent payloads are missing, not empty.",
+      "covers": [
+        "V5TWIN-005",
+        "V5PB-005"
+      ],
+      "input": {
+        "request": "get",
+        "type": "get-response:1",
+        "payloadHex": "08041005"
+      },
+      "expected": {
+        "error": null,
+        "desiredVersion": 4,
+        "reportedVersion": 5,
+        "desiredPayload": null,
+        "reportedPayload": null
+      }
+    },
+    {
+      "id": "get-response-empty-payload",
+      "kind": "response",
+      "description": "A zero-length payload is present and empty.",
+      "covers": [
+        "V5PB-005"
+      ],
+      "input": {
+        "request": "get",
+        "type": "get-response:1",
+        "payloadHex": "08041a00"
+      },
+      "expected": {
+        "error": null,
+        "desiredVersion": 4,
+        "reportedVersion": 0,
+        "desiredPayload": "",
+        "reportedPayload": null
+      }
+    },
+    {
+      "id": "get-response-unknown-fields",
+      "kind": "response",
+      "description": "Unknown fields are skipped.",
+      "covers": [
+        "V5PB-003"
+      ],
+      "input": {
+        "request": "get",
+        "type": "get-response:1",
+        "payloadHex": "08072a0361626335010203041009"
+      },
+      "expected": {
+        "error": null,
+        "desiredVersion": 7,
+        "reportedVersion": 9,
+        "desiredPayload": null,
+        "reportedPayload": null
+      }
+    },
+    {
+      "id": "get-response-max-version",
+      "kind": "response",
+      "description": "uint64 max version.",
+      "covers": [
+        "V5PB-002"
+      ],
+      "input": {
+        "request": "get",
+        "type": "get-response:1",
+        "payloadHex": "08ffffffffffffffffff011a027b7d"
+      },
+      "expected": {
+        "error": null,
+        "desiredVersion": 18446744073709551615,
+        "reportedVersion": 0,
+        "desiredPayload": "{}",
+        "reportedPayload": null
+      }
+    },
+    {
+      "id": "get-response-truncated",
+      "kind": "response",
+      "description": "A malformed response fails the request as Protocol.",
+      "covers": [
+        "V5TWIN-005",
+        "V5PB-004"
+      ],
+      "input": {
+        "request": "get",
+        "type": "get-response:1",
+        "payloadHex": "08071a077b"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    },
+    {
+      "id": "patch-response-ok",
+      "kind": "response",
+      "description": "Patch accepted at version 10.",
+      "covers": [
+        "V5TWIN-007"
+      ],
+      "input": {
+        "request": "patchReported",
+        "type": "reported-patch-response:1",
+        "payloadHex": "0801100a"
+      },
+      "expected": {
+        "error": null,
+        "result": 1,
+        "version": 10
+      }
+    },
+    {
+      "id": "patch-response-mismatch",
+      "kind": "response",
+      "description": "VERSION_MISMATCH is a successful completion carrying the result.",
+      "covers": [
+        "V5TWIN-007"
+      ],
+      "input": {
+        "request": "patchReported",
+        "type": "reported-patch-response:1",
+        "payloadHex": "0802100c"
+      },
+      "expected": {
+        "error": null,
+        "result": 2,
+        "version": 12
+      }
+    },
+    {
+      "id": "patch-response-ok-v0",
+      "kind": "response",
+      "description": "Version omitted reads as 0.",
+      "covers": [
+        "V5TWIN-007"
+      ],
+      "input": {
+        "request": "patchReported",
+        "type": "reported-patch-response:1",
+        "payloadHex": "0801"
+      },
+      "expected": {
+        "error": null,
+        "result": 1,
+        "version": 0
+      }
+    },
+    {
+      "id": "response-wrong-type",
+      "kind": "response",
+      "description": "A matched response with the wrong type fails as Protocol.",
+      "covers": [
+        "V5TWIN-005"
+      ],
+      "input": {
+        "request": "get",
+        "type": "reported-patch-response:1",
+        "payloadHex": "0801"
+      },
+      "expected": {
+        "error": "Protocol"
+      }
+    }
+  ]
+}

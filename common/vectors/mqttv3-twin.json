@@ -1,0 +1,384 @@
+{
+  "$schema": "./schemas/mqttv3-twin.schema.json",
+  "title": "mqttv3 twin topics and responses",
+  "vectors": [
+    {
+      "id": "get-topic",
+      "kind": "request",
+      "description": "First GET request.",
+      "covers": [
+        "V3TWIN-002",
+        "V3TWIN-004"
+      ],
+      "input": {
+        "operation": "get"
+      },
+      "expected": {
+        "topic": "$iothub/twin/GET/?$rid=1",
+        "qos": 0,
+        "payload": ""
+      }
+    },
+    {
+      "id": "patch-topic",
+      "kind": "request",
+      "description": "First reported-properties patch.",
+      "covers": [
+        "V3TWIN-003",
+        "V3TWIN-004"
+      ],
+      "input": {
+        "operation": "patchReported",
+        "patch": "{\"a\":1}"
+      },
+      "expected": {
+        "topic": "$iothub/twin/PATCH/properties/reported/?$rid=1",
+        "qos": 0,
+        "payload": "{\"a\":1}"
+      }
+    },
+    {
+      "id": "patch-204-version",
+      "kind": "response",
+      "description": "Patch success carries `$version`.",
+      "covers": [
+        "V3TWIN-005",
+        "V3TWIN-007"
+      ],
+      "input": {
+        "operation": "patchReported",
+        "responseTopic": "$iothub/twin/res/204/?$rid=1&$version=42",
+        "responsePayload": ""
+      },
+      "expected": {
+        "completed": true,
+        "error": null,
+        "version": 42
+      }
+    },
+    {
+      "id": "patch-204-no-version",
+      "kind": "response",
+      "description": "Patch success without `$version` reports 0.",
+      "covers": [
+        "V3TWIN-007"
+      ],
+      "input": {
+        "operation": "patchReported",
+        "responseTopic": "$iothub/twin/res/204/?$rid=1",
+        "responsePayload": ""
+      },
+      "expected": {
+        "completed": true,
+        "error": null,
+        "version": 0
+      }
+    },
+    {
+      "id": "patch-429",
+      "kind": "response",
+      "description": "429 maps to Busy; no version.",
+      "covers": [
+        "V3TWIN-006"
+      ],
+      "input": {
+        "operation": "patchReported",
+        "responseTopic": "$iothub/twin/res/429/?$rid=1&$version=77",
+        "responsePayload": ""
+      },
+      "expected": {
+        "completed": true,
+        "error": "Busy",
+        "version": 0
+      }
+    },
+    {
+      "id": "get-200",
+      "kind": "response",
+      "description": "GET success delivers the document.",
+      "covers": [
+        "V3TWIN-005",
+        "V3TWIN-006"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/200/?$rid=1",
+        "responsePayload": "{\"desired\":{}}"
+      },
+      "expected": {
+        "completed": true,
+        "error": null,
+        "document": "{\"desired\":{}}"
+      }
+    },
+    {
+      "id": "get-400",
+      "kind": "response",
+      "description": "GET status 400.",
+      "covers": [
+        "V3TWIN-006"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/400/?$rid=1",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": true,
+        "error": "InvalidArgument",
+        "document": null
+      }
+    },
+    {
+      "id": "get-404",
+      "kind": "response",
+      "description": "GET status 404.",
+      "covers": [
+        "V3TWIN-006"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/404/?$rid=1",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": true,
+        "error": "NotFound",
+        "document": null
+      }
+    },
+    {
+      "id": "get-429",
+      "kind": "response",
+      "description": "GET status 429.",
+      "covers": [
+        "V3TWIN-006"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/429/?$rid=1",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": true,
+        "error": "Busy",
+        "document": null
+      }
+    },
+    {
+      "id": "get-500",
+      "kind": "response",
+      "description": "GET status 500.",
+      "covers": [
+        "V3TWIN-006"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/500/?$rid=1",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": true,
+        "error": "Mqtt",
+        "document": null
+      }
+    },
+    {
+      "id": "get-412",
+      "kind": "response",
+      "description": "GET status 412.",
+      "covers": [
+        "V3TWIN-006"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/412/?$rid=1",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": true,
+        "error": "Mqtt",
+        "document": null
+      }
+    },
+    {
+      "id": "status-overflow",
+      "kind": "response",
+      "description": "Status over 2^31-1 is dropped.",
+      "covers": [
+        "V3TWIN-005"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/99999999999999999999/?$rid=1",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": false
+      }
+    },
+    {
+      "id": "status-not-digits",
+      "kind": "response",
+      "description": "Non-digit status is dropped.",
+      "covers": [
+        "V3TWIN-005"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/abc/?$rid=1",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": false
+      }
+    },
+    {
+      "id": "rid-trailing-garbage",
+      "kind": "response",
+      "description": "`$rid` must parse fully.",
+      "covers": [
+        "V3TWIN-005"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/200/?$rid=1x",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": false
+      }
+    },
+    {
+      "id": "rid-over-uint32",
+      "kind": "response",
+      "description": "`$rid` over 2^32-1 is dropped.",
+      "covers": [
+        "V3TWIN-005"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/200/?$rid=4294967297",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": false
+      }
+    },
+    {
+      "id": "no-query",
+      "kind": "response",
+      "description": "A response without `?` is dropped.",
+      "covers": [
+        "V3TWIN-005"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/200",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": false
+      }
+    },
+    {
+      "id": "no-rid",
+      "kind": "response",
+      "description": "A response without `$rid` is dropped.",
+      "covers": [
+        "V3TWIN-005"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/200/?$version=3",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": false
+      }
+    },
+    {
+      "id": "unknown-rid",
+      "kind": "response",
+      "description": "A response for no outstanding request is ignored.",
+      "covers": [
+        "V3TWIN-005"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/twin/res/200/?$rid=99",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": false
+      }
+    },
+    {
+      "id": "methods-topic",
+      "kind": "response",
+      "description": "A direct-method topic is not a twin response.",
+      "covers": [
+        "V3TWIN-005"
+      ],
+      "input": {
+        "operation": "get",
+        "responseTopic": "$iothub/methods/res/200/?$rid=1",
+        "responsePayload": "{}"
+      },
+      "expected": {
+        "completed": false
+      }
+    },
+    {
+      "id": "desired-version",
+      "kind": "desired",
+      "description": "Desired patch with `$version`.",
+      "covers": [
+        "V3TWIN-008"
+      ],
+      "input": {
+        "topic": "$iothub/twin/PATCH/properties/desired/?$version=99",
+        "payload": "{\"x\":2}"
+      },
+      "expected": {
+        "delivered": true,
+        "version": 99,
+        "payload": "{\"x\":2}"
+      }
+    },
+    {
+      "id": "desired-no-query",
+      "kind": "desired",
+      "description": "Desired patch without a query reports version 0.",
+      "covers": [
+        "V3TWIN-008"
+      ],
+      "input": {
+        "topic": "$iothub/twin/PATCH/properties/desired/",
+        "payload": "{\"x\":2}"
+      },
+      "expected": {
+        "delivered": true,
+        "version": 0,
+        "payload": "{\"x\":2}"
+      }
+    },
+    {
+      "id": "desired-version-64bit",
+      "kind": "desired",
+      "description": "`$version` is 64-bit.",
+      "covers": [
+        "V3TWIN-008"
+      ],
+      "input": {
+        "topic": "$iothub/twin/PATCH/properties/desired/?$version=4294967297",
+        "payload": "{\"x\":2}"
+      },
+      "expected": {
+        "delivered": true,
+        "version": 4294967297,
+        "payload": "{\"x\":2}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/sas-token.schema.json",
+  "title": "SAS token generation",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "required": [
+          "kind"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "expiry",
+                  "keyBase64",
+                  "keyName",
+                  "resourceUri"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expiry": {
+                    "type": "integer"
+                  },
+                  "keyBase64": {
+                    "type": "string"
+                  },
+                  "keyName": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "resourceUri": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "stringToSign",
+                  "token"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "stringToSign": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "sign"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "groupKeyBase64",
+                  "id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "groupKeyBase64": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "deviceKeyBase64"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "deviceKeyBase64": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "deriveDeviceKey"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "role"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "host": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "idScope": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "resourceUri"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "resourceUri": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "resourceUri"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "keyBase64",
+                  "nowUnixSeconds",
+                  "role"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "host": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "idScope": {
+                    "type": "string"
+                  },
+                  "keyBase64": {
+                    "type": "string"
+                  },
+                  "nowUnixSeconds": {
+                    "type": "integer"
+                  },
+                  "role": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "password"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "connectPassword"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

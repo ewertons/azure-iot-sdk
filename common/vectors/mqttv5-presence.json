@@ -1,0 +1,240 @@
+{
+  "$schema": "./schemas/mqttv5-presence.schema.json",
+  "title": "mqttv5 presence (birth) handshake",
+  "vectors": [
+    {
+      "id": "birth-empty",
+      "kind": "birth",
+      "description": "No session, no push: empty Birth.",
+      "covers": [
+        "V5PRES-001",
+        "V5PRES-002",
+        "V5PRES-003",
+        "V5PB-001"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "sessionPresent": false,
+        "pushDesired": false,
+        "pushReported": false
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/presence",
+        "qos": 0,
+        "type": "birth:1",
+        "correlationDataLength": 16,
+        "payloadHex": ""
+      }
+    },
+    {
+      "id": "birth-session-present",
+      "kind": "birth",
+      "description": "Session Present from CONNACK.",
+      "covers": [
+        "V5PRES-001",
+        "V5PRES-002",
+        "V5PRES-003",
+        "V5PB-001"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "sessionPresent": true,
+        "pushDesired": false,
+        "pushReported": false
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/presence",
+        "qos": 0,
+        "type": "birth:1",
+        "correlationDataLength": 16,
+        "payloadHex": "0801"
+      }
+    },
+    {
+      "id": "birth-push",
+      "kind": "birth",
+      "description": "Both push bits.",
+      "covers": [
+        "V5PRES-001",
+        "V5PRES-002",
+        "V5PRES-003",
+        "V5PB-001"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "sessionPresent": false,
+        "pushDesired": true,
+        "pushReported": true
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/presence",
+        "qos": 0,
+        "type": "birth:1",
+        "correlationDataLength": 16,
+        "payloadHex": "60016801"
+      }
+    },
+    {
+      "id": "birth-all",
+      "kind": "birth",
+      "description": "All fields set.",
+      "covers": [
+        "V5PRES-001",
+        "V5PRES-002",
+        "V5PRES-003",
+        "V5PB-001"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "sessionPresent": true,
+        "pushDesired": true,
+        "pushReported": true
+      },
+      "expected": {
+        "topic": "ih/ut-device/srv/presence",
+        "qos": 0,
+        "type": "birth:1",
+        "correlationDataLength": 16,
+        "payloadHex": "080160016801"
+      }
+    },
+    {
+      "id": "ack-versions",
+      "kind": "birthAck",
+      "description": "BirthAck desired 7, reported 300.",
+      "covers": [
+        "V5PRES-004",
+        "V5PRES-005",
+        "V5PRES-006",
+        "V5PRES-007"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "ih/ut-device/dev/presence",
+        "type": "birth-ack:1",
+        "correlationData": "nonce",
+        "payloadHex": "500758ac02"
+      },
+      "expected": {
+        "accepted": true,
+        "desiredVersion": 7,
+        "reportedVersion": 300
+      }
+    },
+    {
+      "id": "ack-empty",
+      "kind": "birthAck",
+      "description": "Empty BirthAck: both versions 0.",
+      "covers": [
+        "V5PRES-006"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "ih/ut-device/dev/presence",
+        "type": "birth-ack:1",
+        "correlationData": "nonce",
+        "payloadHex": ""
+      },
+      "expected": {
+        "accepted": true,
+        "desiredVersion": 0,
+        "reportedVersion": 0
+      }
+    },
+    {
+      "id": "ack-unknown-fields",
+      "kind": "birthAck",
+      "description": "Unknown LEN, I32 and I64 fields are skipped.",
+      "covers": [
+        "V5PRES-006",
+        "V5PB-003"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "ih/ut-device/dev/presence",
+        "type": "birth-ack:1",
+        "correlationData": "nonce",
+        "payloadHex": "120361626350072d0102030458ac02410000000000000000"
+      },
+      "expected": {
+        "accepted": true,
+        "desiredVersion": 7,
+        "reportedVersion": 300
+      }
+    },
+    {
+      "id": "ack-truncated",
+      "kind": "birthAck",
+      "description": "A truncated varint makes the ack malformed: ignored.",
+      "covers": [
+        "V5PRES-006",
+        "V5PB-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "ih/ut-device/dev/presence",
+        "type": "birth-ack:1",
+        "correlationData": "nonce",
+        "payloadHex": "500758ac"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "ack-wrong-nonce",
+      "kind": "birthAck",
+      "description": "Correlation Data that is not the nonce: ignored.",
+      "covers": [
+        "V5PRES-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "ih/ut-device/dev/presence",
+        "type": "birth-ack:1",
+        "correlationData": "other",
+        "payloadHex": "5007"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "ack-wrong-topic",
+      "kind": "birthAck",
+      "description": "Another topic: ignored.",
+      "covers": [
+        "V5PRES-004"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "ih/ut-device/dev/presencex",
+        "type": "birth-ack:1",
+        "correlationData": "nonce",
+        "payloadHex": "5007"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "ack-wrong-type",
+      "kind": "birthAck",
+      "description": "Another type: ignored.",
+      "covers": [
+        "V5PRES-004",
+        "V5PRES-005"
+      ],
+      "input": {
+        "deviceId": "ut-device",
+        "topic": "ih/ut-device/dev/presence",
+        "type": "birth:1",
+        "correlationData": "nonce",
+        "payloadHex": "5007"
+      },
+      "expected": {
+        "accepted": false
+      }
+    }
+  ]
+}

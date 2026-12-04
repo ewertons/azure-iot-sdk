@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Azure/azure-iot-sdk/common/vectors/schemas/dps.schema.json",
+  "title": "DPS registration over MQTT",
+  "$ref": "common.schema.json#/$defs/file",
+  "properties": {
+    "vectors": {
+      "items": {
+        "$ref": "common.schema.json#/$defs/vector",
+        "required": [
+          "kind"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "csrBase64",
+                  "payload",
+                  "rid"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrBase64": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "payload": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "rid": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "body",
+                  "qos",
+                  "topic"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "qos": {
+                    "type": "integer"
+                  },
+                  "topic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "register"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "responseBody",
+                  "responseTopic"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "responseBody": {
+                    "type": "string"
+                  },
+                  "responseTopic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "pollTopic",
+                  "qos"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "pollTopic": {
+                    "type": "string"
+                  },
+                  "qos": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "kind": {
+                "const": "poll"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "responseBody",
+                  "responseTopic"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "responseBody": {
+                    "type": "string"
+                  },
+                  "responseTopic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "required": [
+                  "outcome"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "assignedHub": {
+                    "type": "string"
+                  },
+                  "deviceId": {
+                    "type": "string"
+                  },
+                  "error": {
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "type": "string"
+                  },
+                  "profile": {
+                    "type": "string"
+                  },
+                  "profileRaw": {
+                    "type": "string"
+                  }
+                }
+              },
+              "kind": {
+                "const": "assignment"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
