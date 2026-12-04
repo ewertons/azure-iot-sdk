@@ -42,6 +42,9 @@ C: `R` = `c/inc/azure/iot/az_iot_result.h`, `MI` = `c/src/core/mqtt_iface.c`,
 
 ## MQTT reason code mapping
 
+This is C's mapping. It is provisional until [DIV-010](divergences.md) is decided; until then it is not
+changed to follow that divergence's recommendation.
+
 | ID | Packet | Code | Category | Source |
 | --- | --- | --- | --- | --- |
 | ERR-040 | CONNACK v3 | 2 (identifier rejected), 4 (bad username or password), 5 (not authorized) | `IdentityRejected` | C `MI:112-114,154-161` |
