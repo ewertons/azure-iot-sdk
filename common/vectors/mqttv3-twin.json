@@ -75,6 +75,43 @@
       }
     },
     {
+      "id": "patch-204-invalid-version",
+      "kind": "response",
+      "description": "A non-numeric `$version` reports 0 and still completes.",
+      "covers": [
+        "V3TWIN-005",
+        "V3TWIN-007"
+      ],
+      "input": {
+        "operation": "patchReported",
+        "responseTopic": "$iothub/twin/res/204/?$rid=1&$version=abc",
+        "responsePayload": ""
+      },
+      "expected": {
+        "completed": true,
+        "error": null,
+        "version": 0
+      }
+    },
+    {
+      "id": "patch-413",
+      "kind": "response",
+      "description": "413 maps to CapacityExceeded (DIV-109).",
+      "covers": [
+        "V3TWIN-006"
+      ],
+      "input": {
+        "operation": "patchReported",
+        "responseTopic": "$iothub/twin/res/413/?$rid=1",
+        "responsePayload": ""
+      },
+      "expected": {
+        "completed": true,
+        "error": "CapacityExceeded",
+        "version": 0
+      }
+    },
+    {
       "id": "patch-429",
       "kind": "response",
       "description": "429 maps to Busy; no version.",
