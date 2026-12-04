@@ -161,7 +161,7 @@
         "V5PB-003"
       ],
       "input": {
-        "payloadHex": "0a02aabb1a0608c0843d108012026869"
+        "payloadHex": "0a02aabb1a0708c0843d10800112026869"
       },
       "expected": {
         "error": null,

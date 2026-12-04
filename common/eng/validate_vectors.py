@@ -77,6 +77,19 @@ def load_registry():
     return registry
 
 
+def find_errors(value):
+    """Yield every non-null `error` value at any depth of an expected result."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key == "error" and item is not None:
+                yield item
+            else:
+                yield from find_errors(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from find_errors(item)
+
+
 def check_vector_file(path, registry, defined, categories):
     name = path.relative_to(COMMON)
     try:
@@ -108,10 +121,9 @@ def check_vector_file(path, registry, defined, categories):
         for spec_id in vector.get("covers", []):
             if spec_id not in defined:
                 fail(f"{name}: {vector_id}: covers {spec_id}, which no file in common/spec defines")
-        expected = vector.get("expected")
-        error = expected.get("error") if isinstance(expected, dict) else None
-        if error is not None and error not in categories:
-            fail(f"{name}: {vector_id}: error {error!r} is not a category in spec/errors.md")
+        for error in find_errors(vector.get("expected")):
+            if error not in categories:
+                fail(f"{name}: {vector_id}: error {error!r} is not a category in spec/errors.md")
     return len(vectors)
 
 

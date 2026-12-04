@@ -17,7 +17,7 @@
         "payload": null
       },
       "expected": {
-        "topic": "$dps/registrations/PUT/iotdps-register/?$rid=1",
+        "topic": "$dps/registrations/PUT/iotdps-register/?$rid={rid}",
         "qos": 1,
         "body": "{}"
       }
@@ -35,7 +35,7 @@
         "payload": "{\"modelId\":\"dtmi:com:example:Thermostat;1\"}"
       },
       "expected": {
-        "topic": "$dps/registrations/PUT/iotdps-register/?$rid=1",
+        "topic": "$dps/registrations/PUT/iotdps-register/?$rid={rid}",
         "qos": 1,
         "body": "{\"payload\":{\"modelId\":\"dtmi:com:example:Thermostat;1\"}}"
       }
@@ -54,7 +54,7 @@
         "payload": null
       },
       "expected": {
-        "topic": "$dps/registrations/PUT/iotdps-register/?$rid=1",
+        "topic": "$dps/registrations/PUT/iotdps-register/?$rid={rid}",
         "qos": 1,
         "body": "{\"csr\":\"MIIBMA==\"}"
       }
@@ -73,7 +73,7 @@
         "payload": "{\"tier\":2}"
       },
       "expected": {
-        "topic": "$dps/registrations/PUT/iotdps-register/?$rid=1",
+        "topic": "$dps/registrations/PUT/iotdps-register/?$rid={rid}",
         "qos": 1,
         "body": "{\"csr\":\"MIIBMA==\",\"payload\":{\"tier\":2}}"
       }
@@ -92,7 +92,7 @@
         "responseBody": "{\"operationId\":\"op-1\",\"status\":\"assigning\"}"
       },
       "expected": {
-        "pollTopic": "$dps/registrations/GET/iotdps-get-operationstatus/?$rid=1&operationId=op-1",
+        "pollTopic": "$dps/registrations/GET/iotdps-get-operationstatus/?$rid={rid}&operationId=op-1",
         "qos": 1
       }
     },

@@ -68,7 +68,23 @@
                   "topicHex": {
                     "$ref": "common.schema.json#/$defs/hex"
                   }
-                }
+                },
+                "allOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "required": [
+                          "topic"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "topicHex"
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               "expected": {
                 "type": "object",

@@ -43,8 +43,9 @@ Each `<name>.json` has a schema [schemas/\<name\>.schema.json](schemas) (JSON Sc
 | --- | --- |
 | `covers` | Spec IDs the vector checks. Each MUST be defined in `common/spec`. |
 | `kind` | The operation under test when a file has more than one. |
-| `...Hex` | Bytes as lowercase hex. |
-| `expected.error` | An error category from [errors.md](../spec/errors.md); `null` means success. |
+| `...Hex`, `hex` | Bytes as lowercase hex. A value given as `x` or `xHex` has exactly one of them. |
+| `error` | Anywhere in `expected`: an error category from [errors.md](../spec/errors.md); `null` means success. |
+| `{rid}` | A request id the SDK chooses. In `expected`, it matches any id the SDK may generate ([V3TWIN-004](../spec/mqttv3/twin.md), [DPS-004](../spec/provisioning.md)) and the runner captures it. In a response vector's `input`, the runner first issues the request named by `input.operation`, then replaces `{rid}` with that request's id. A literal id in an input (e.g. `99`) is one the SDK has not issued. |
 | `null` input | Argument absent. |
 
 ## Validation

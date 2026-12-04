@@ -14,7 +14,7 @@
         "operation": "get"
       },
       "expected": {
-        "topic": "$iothub/twin/GET/?$rid=1",
+        "topic": "$iothub/twin/GET/?$rid={rid}",
         "qos": 0,
         "payload": ""
       }
@@ -32,7 +32,7 @@
         "patch": "{\"a\":1}"
       },
       "expected": {
-        "topic": "$iothub/twin/PATCH/properties/reported/?$rid=1",
+        "topic": "$iothub/twin/PATCH/properties/reported/?$rid={rid}",
         "qos": 0,
         "payload": "{\"a\":1}"
       }
@@ -47,7 +47,7 @@
       ],
       "input": {
         "operation": "patchReported",
-        "responseTopic": "$iothub/twin/res/204/?$rid=1&$version=42",
+        "responseTopic": "$iothub/twin/res/204/?$rid={rid}&$version=42",
         "responsePayload": ""
       },
       "expected": {
@@ -65,7 +65,7 @@
       ],
       "input": {
         "operation": "patchReported",
-        "responseTopic": "$iothub/twin/res/204/?$rid=1",
+        "responseTopic": "$iothub/twin/res/204/?$rid={rid}",
         "responsePayload": ""
       },
       "expected": {
@@ -84,7 +84,7 @@
       ],
       "input": {
         "operation": "patchReported",
-        "responseTopic": "$iothub/twin/res/204/?$rid=1&$version=abc",
+        "responseTopic": "$iothub/twin/res/204/?$rid={rid}&$version=abc",
         "responsePayload": ""
       },
       "expected": {
@@ -102,7 +102,7 @@
       ],
       "input": {
         "operation": "patchReported",
-        "responseTopic": "$iothub/twin/res/413/?$rid=1",
+        "responseTopic": "$iothub/twin/res/413/?$rid={rid}",
         "responsePayload": ""
       },
       "expected": {
@@ -120,7 +120,7 @@
       ],
       "input": {
         "operation": "patchReported",
-        "responseTopic": "$iothub/twin/res/429/?$rid=1&$version=77",
+        "responseTopic": "$iothub/twin/res/429/?$rid={rid}&$version=77",
         "responsePayload": ""
       },
       "expected": {
@@ -139,7 +139,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/200/?$rid=1",
+        "responseTopic": "$iothub/twin/res/200/?$rid={rid}",
         "responsePayload": "{\"desired\":{}}"
       },
       "expected": {
@@ -157,7 +157,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/400/?$rid=1",
+        "responseTopic": "$iothub/twin/res/400/?$rid={rid}",
         "responsePayload": "{}"
       },
       "expected": {
@@ -175,7 +175,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/404/?$rid=1",
+        "responseTopic": "$iothub/twin/res/404/?$rid={rid}",
         "responsePayload": "{}"
       },
       "expected": {
@@ -193,7 +193,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/429/?$rid=1",
+        "responseTopic": "$iothub/twin/res/429/?$rid={rid}",
         "responsePayload": "{}"
       },
       "expected": {
@@ -211,7 +211,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/500/?$rid=1",
+        "responseTopic": "$iothub/twin/res/500/?$rid={rid}",
         "responsePayload": "{}"
       },
       "expected": {
@@ -229,7 +229,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/412/?$rid=1",
+        "responseTopic": "$iothub/twin/res/412/?$rid={rid}",
         "responsePayload": "{}"
       },
       "expected": {
@@ -247,7 +247,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/99999999999999999999/?$rid=1",
+        "responseTopic": "$iothub/twin/res/99999999999999999999/?$rid={rid}",
         "responsePayload": "{}"
       },
       "expected": {
@@ -263,7 +263,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/abc/?$rid=1",
+        "responseTopic": "$iothub/twin/res/abc/?$rid={rid}",
         "responsePayload": "{}"
       },
       "expected": {
@@ -279,7 +279,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/twin/res/200/?$rid=1x",
+        "responseTopic": "$iothub/twin/res/200/?$rid={rid}x",
         "responsePayload": "{}"
       },
       "expected": {
@@ -359,7 +359,7 @@
       ],
       "input": {
         "operation": "get",
-        "responseTopic": "$iothub/methods/res/200/?$rid=1",
+        "responseTopic": "$iothub/methods/res/200/?$rid={rid}",
         "responsePayload": "{}"
       },
       "expected": {
