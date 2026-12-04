@@ -10,6 +10,6 @@ C: `DM` = `src/mqttv3/direct_method_client.c`, `DH` = `inc/azure/iot/mqttv3/az_i
 | V3DM-004 | MUST | Respond by publishing to `$iothub/methods/res/{status}/?$rid={rid}` with `rid` echoed byte for byte and `status` as signed decimal. Payload is the application's bytes, sent as is (may be empty). | C `DM:476-499` |
 | V3DM-005 | SHOULD | Publish the response at QoS 0. See [DIV-105](divergences.md). | C `DM:476-499` |
 | V3DM-006 | MUST | Allow one response per request. A second response, or one to an unknown request, fails with `InvalidArgument`. | C `DM:457-462` |
-| V3DM-007 | MUST | Expire an unanswered request after the response timeout (default 300 s); a late response fails with `Timeout` and sends nothing. | C `DH:29`, `DM:54-71`, `DM:466-474` |
+| V3DM-007 | MUST | Expire an unanswered request after the response timeout (default 300 s); a late response sends nothing and fails with `Timeout`, or with `InvalidArgument` once the request's slot was reclaimed (by that late response or by the next incoming request). | C `DH:29`, `DM:54-71`, `DM:435-474` |
 | V3DM-008 | MUST | Forget open requests at session end; a later response fails with `NotConnected` and sends nothing. | C `DM:74-94`, `DM:448-456` |
 | V3DM-009 | MUST | Bound concurrent open requests (C default 4); drop a request beyond it (the service times it out). | C `DH:34-38`, `DM:167-173` |
